@@ -272,8 +272,8 @@ Every game was audited across code structure, timestep determinism, bugs/broken 
 - `arcade.neon-snake.muted`
 
 #### Session Checklist
-- [ ] **Session 1:** Implement 2-step input queue, HiDPI canvas with sub-tick interpolation, and mode selector (Classic / Walls / Portal / Blitz).
-- [ ] **Session 2:** Add procedural `audio.js` with speed-reactive pulsing synth beat, combo multiplier orbs, and particle burst / mute toggle.
+- [x] **Session 1:** Implement 2-step input queue, HiDPI canvas with sub-tick interpolation, and mode selector (Classic / Walls / Portal / Blitz).
+- [x] **Session 2:** Add procedural `audio.js` with speed-reactive pulsing synth beat, combo multiplier orbs, and particle burst / mute toggle.
 
 ---
 
