@@ -115,9 +115,9 @@ Every game was audited across code structure, timestep determinism, bugs/broken 
 - `arcade.warp-chess.muted`
 
 #### Session Checklist
-- [ ] **Session 1:** Fix deterministic warp engine, input lock during animation, portal-exit preview indicators, and `#captured-pieces` material bar.
-- [ ] **Session 2:** Build time-budgeted chess + warp AI (`ai.js`) across 3 difficulty tiers + move history / undo in casual modes.
-- [ ] **Session 3:** Add procedural `audio.js`, warp beam SVG animations, keyboard navigation, and 6 seeded Warp Puzzles; remove `EARLY ACCESS` banner and run final QA.
+- [x] **Session 1:** Fix deterministic warp engine, input lock during animation, portal-exit preview indicators, and `#captured-pieces` material bar.
+- [x] **Session 2:** Build time-budgeted chess + warp AI (`ai.js`) across 3 difficulty tiers + move history / undo in casual modes.
+- [x] **Session 3:** Add procedural `audio.js`, warp beam SVG animations, keyboard navigation, and 6 seeded Warp Puzzles; remove `EARLY ACCESS` banner and run final QA.
 
 ---
 

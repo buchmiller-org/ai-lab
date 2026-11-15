@@ -242,7 +242,10 @@
 }
 
 .game-card__thumb--warp-chess {
-  background: linear-gradient(160deg, #1f0d2b 0%, #1e1b4b 100%);
+  background:
+    radial-gradient(circle at 28% 70%, rgba(168, 85, 247, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 68% 36%, rgba(251, 146, 60, 0.22) 0%, transparent 44%),
+    linear-gradient(155deg, #1b0b2e 0%, #141332 55%, #070a14 100%);
 }
 
 /* Geometric shapes inside thumbnails */
@@ -1211,49 +1214,39 @@
   transform: translateX(4px);
 }
 
-/* Warp Chess shapes */
-.wc-preview {
-  position: absolute;
-  width: 100px;
-  height: 100px;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Warp Chess SVG Thumbnail */
+.wc-thumb-svg {
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.28));
 }
 
-.thumb-shape--wc-portal {
-  width: 60px;
-  height: 20px;
-  border-radius: 50%;
-  background: transparent;
-  border: 3px solid var(--color-accent-purple);
-  box-shadow: 0 0 15px rgba(168, 85, 247, 0.8), inset 0 0 10px rgba(168, 85, 247, 0.5);
-  position: absolute;
-  bottom: 10px;
-  left: calc(50% - 30px);
-  transform: perspective(300px) rotateX(60deg);
-  animation: wcPortalSpin 4s linear infinite;
+.wc-warp-line {
+  animation: wcThumbFlow 2.2s linear infinite;
 }
 
-.thumb-shape--wc-piece {
-  font-size: 40px;
-  color: #ffffff;
-  text-shadow: 0 0 10px rgba(6, 214, 160, 0.8);
-  font-family: Arial, sans-serif; /* Fallback for chess piece */
-  position: absolute;
-  bottom: 12px;
-  left: calc(50% - 20px);
-  animation: wcPieceHover 3s ease-in-out infinite alternate;
+.wc-portal-aura {
+  animation: gwWellPulse 3.2s ease-in-out infinite alternate;
 }
 
-@keyframes wcPortalSpin {
-  0% { transform: perspective(300px) rotateX(60deg) rotateZ(0deg); }
-  100% { transform: perspective(300px) rotateX(60deg) rotateZ(360deg); }
+.wc-portal-ring {
+  animation: wcRingPulse 2.8s ease-in-out infinite alternate;
 }
 
-@keyframes wcPieceHover {
-  0% { transform: translateY(0); filter: drop-shadow(0 0 10px rgba(6, 214, 160, 0.6)); }
-  100% { transform: translateY(-10px); filter: drop-shadow(0 0 20px rgba(6, 214, 160, 1)); }
+.wc-portal-ring--rev {
+  animation-delay: -1.4s;
+}
+
+.wc-knight-hero {
+  filter: drop-shadow(0 0 6px rgba(6, 214, 160, 0.65));
+}
+
+@keyframes wcThumbFlow {
+  from { stroke-dashoffset: 22; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes wcRingPulse {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; }
 }
 
 /* Starfield Survivor thumbnail */
