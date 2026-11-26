@@ -122,8 +122,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.quantum-checkers.stats` (wins/losses), `arcade.quantum-checkers.settings` (opponent choice), `arcade.quantum-checkers.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix mandatory multi-jump lock, remove inline `onclick`, implement Quantum Entanglement pairs + SVG tether overlay + smooth piece slide/teleport animations, and add `? Rules` popover.
-- [ ] **Session 2:** Add inline `1P vs AI (Easy/Med/Hard) / 2P` opponent toggle in `#panel-2`, build bounded negamax `ai.js`, add procedural `audio.js` + header mute, guarded `localStorage`, and custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Fix mandatory multi-jump lock, remove inline `onclick`, implement Quantum Entanglement pairs + SVG tether overlay + smooth piece slide/teleport animations, and add `? Rules` popover.
+- [x] **Session 2:** Add inline `1P vs AI (Easy/Med/Hard) / 2P` opponent toggle in `#panel-2`, build bounded negamax `ai.js`, add procedural `audio.js` + header mute, guarded `localStorage`, and custom `240×160` SVG card thumbnail.
 
 ---
 

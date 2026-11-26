@@ -206,7 +206,9 @@
 }
 
 .game-card__thumb--quantum {
-  background: linear-gradient(160deg, #0f172a 0%, #2e1065 100%);
+  background:
+    radial-gradient(circle at 50% 52%, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
+    linear-gradient(160deg, #0b1224 0%, #24104c 100%);
 }
 
 .game-card__thumb--pong {
@@ -620,59 +622,27 @@
   animation: pulse 2s ease-in-out infinite alternate-reverse;
 }
 
-/* Quantum Checkers shapes */
-.thumb-shape--qc-board {
-  width: 80px;
-  height: 80px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  background:
-    linear-gradient(rgba(56, 189, 248, 0.15) 50%, transparent 50%),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.15) 50%, transparent 50%);
-  background-size: 20px 20px;
-  transform: perspective(300px) rotateX(45deg) rotateZ(15deg);
-  top: calc(50% - 40px);
-  left: calc(50% - 40px);
+/* Quantum Checkers SVG Thumbnail */
+.qc-thumb-svg {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.28));
 }
 
-.thumb-shape--qc-piece {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  position: absolute;
+.qc-tether-line {
+  animation: qcTetherFlow 2.2s linear infinite;
 }
 
-.thumb-shape--qc-piece-1 {
-  background: #d946ef;
-  box-shadow: 0 0 12px rgba(217, 70, 239, 0.8);
-  top: calc(50% - 14px);
-  left: calc(50% - 15px);
-  animation: pulse 3s infinite alternate;
+.qc-warp-ring {
+  animation: qcWarpPulse 1.8s ease-in-out infinite alternate;
 }
 
-.thumb-shape--qc-piece-2 {
-  background: var(--color-accent-blue);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
-  top: calc(50% + 14px);
-  left: calc(50% - 6px);
-  animation: pulse 4s infinite alternate;
+@keyframes qcTetherFlow {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
 }
 
-.thumb-shape--qc-piece-3 {
-  background: #d946ef;
-  box-shadow: 0 0 12px rgba(217, 70, 239, 0.8);
-  top: calc(50% - 22px);
-  left: calc(50% + 10px);
-  animation: pulse 3s infinite alternate;
-}
-
-.thumb-shape--qc-link {
-  width: 32px;
-  height: 2px;
-  background: rgba(217, 70, 239, 0.6);
-  box-shadow: 0 0 8px rgba(217, 70, 239, 0.6);
-  top: calc(50% - 17px);
-  left: calc(50% - 2px);
-  transform: rotate(-35deg);
+@keyframes qcWarpPulse {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; }
 }
 
 /* Cyber Pong SVG Thumbnail */

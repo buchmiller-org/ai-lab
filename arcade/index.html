@@ -124,12 +124,110 @@
         <!-- Quantum Checkers -->
         <a href="quantum-checkers/" class="game-card" id="card-quantum-checkers">
           <div class="game-card__thumb game-card__thumb--quantum">
-            <!-- Checkerboard and glowing pieces -->
-            <div class="thumb-shape thumb-shape--qc-board"></div>
-            <div class="thumb-shape thumb-shape--qc-piece thumb-shape--qc-piece-1"></div>
-            <div class="thumb-shape thumb-shape--qc-piece thumb-shape--qc-piece-2"></div>
-            <div class="thumb-shape thumb-shape--qc-piece thumb-shape--qc-piece-3"></div>
-            <div class="thumb-shape thumb-shape--qc-link"></div>
+            <svg class="qc-thumb-svg" viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <radialGradient id="qc-aura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24" />
+                  <stop offset="55%" stop-color="#d946ef" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="qc-tether-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#d946ef" />
+                </linearGradient>
+                <linearGradient id="qc-warp-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#06d6a0" />
+                </linearGradient>
+                <radialGradient id="qc-blue-disc" cx="35%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#bae6fd" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </radialGradient>
+                <radialGradient id="qc-mag-disc" cx="35%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#f5d0fe" />
+                  <stop offset="55%" stop-color="#d946ef" />
+                  <stop offset="100%" stop-color="#86198f" />
+                </radialGradient>
+              </defs>
+
+              <!-- Ambient quantum field glow -->
+              <ellipse cx="120" cy="84" rx="92" ry="58" fill="url(#qc-aura)" />
+
+              <!-- Perspective neon checkerboard -->
+              <g>
+                <polygon points="58,28 182,28 214,134 26,134" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.3" />
+                <!-- Dark tiles (4x4 perspective rows) -->
+                <polygon points="89,28 120,28 120,49 84,49" fill="#1e293b" />
+                <polygon points="151,28 182,28 190,49 155,49" fill="#1e293b" />
+                <polygon points="48,49 84,49 78,73 40,73" fill="#1e293b" />
+                <polygon points="120,49 155,49 158,73 120,73" fill="#1e293b" />
+                <polygon points="78,73 120,73 120,101 72,101" fill="#1e293b" />
+                <polygon points="158,73 197,73 205,101 161,101" fill="#1e293b" />
+                <polygon points="32,101 72,101 64,134 26,134" fill="#1e293b" />
+                <polygon points="120,101 161,101 166,134 120,134" fill="#1e293b" />
+                <!-- Subtle inner grid lines -->
+                <g stroke="#38bdf8" stroke-opacity="0.16" stroke-width="0.8">
+                  <line x1="48" y1="49" x2="190" y2="49" />
+                  <line x1="40" y1="73" x2="197" y2="73" />
+                  <line x1="32" y1="101" x2="205" y2="101" />
+                  <line x1="89" y1="28" x2="64" y2="134" />
+                  <line x1="120" y1="28" x2="120" y2="134" />
+                  <line x1="151" y1="28" x2="166" y2="134" />
+                </g>
+              </g>
+
+              <!-- Entangled γ tether (Blue King <-> Magenta disc) -->
+              <path d="M 60 61 Q 112 40, 173 39" fill="none" stroke="url(#qc-tether-grad)" stroke-opacity="0.22" stroke-width="4.5" stroke-linecap="round" />
+              <path class="qc-tether-line" d="M 60 61 Q 112 40, 173 39" fill="none" stroke="url(#qc-tether-grad)" stroke-opacity="0.72" stroke-width="1.3" stroke-dasharray="4 4" stroke-linecap="round" />
+
+              <!-- Entangled α tether (Blue disc <-> Magenta disc) -->
+              <path d="M 52 117 Q 108 112, 138 61" fill="none" stroke="url(#qc-tether-grad)" stroke-opacity="0.28" stroke-width="5.5" stroke-linecap="round" />
+              <path class="qc-tether-line" d="M 52 117 Q 108 112, 138 61" fill="none" stroke="url(#qc-tether-grad)" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round" />
+
+              <!-- Teleport warp arc & destination pulse ring -->
+              <ellipse cx="97" cy="87" rx="11" ry="6.5" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2" />
+              <path d="M 97 85 Q 134 45, 183 87" fill="none" stroke="url(#qc-warp-grad)" stroke-opacity="0.28" stroke-width="5" stroke-linecap="round" />
+              <path class="qc-tether-line" d="M 97 85 Q 134 45, 183 87" fill="none" stroke="url(#qc-warp-grad)" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round" />
+              <ellipse class="qc-warp-ring" cx="183" cy="87" rx="14" ry="8" fill="rgba(6, 214, 160, 0.14)" stroke="#06d6a0" stroke-width="2" />
+
+              <!-- Warp spark particles -->
+              <circle cx="144" cy="59" r="1.8" fill="#38bdf8" />
+              <circle cx="163" cy="68" r="1.5" fill="#06d6a0" />
+              <circle cx="177" cy="79" r="1.3" fill="#ffffff" />
+
+              <!-- Entangled γ Blue King (top-left) -->
+              <g>
+                <ellipse cx="60" cy="61" rx="11.5" ry="7" fill="url(#qc-blue-disc)" stroke="#e0f2fe" stroke-opacity="0.7" stroke-width="1" />
+                <ellipse cx="60" cy="61" rx="4.5" ry="2.7" fill="#ffffff" fill-opacity="0.92" />
+                <circle cx="70" cy="54" r="5.2" fill="#0f172a" stroke="#e2e8f0" stroke-width="0.9" />
+                <text x="70" y="56.4" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="6.8" font-weight="700">γ</text>
+              </g>
+
+              <!-- Entangled γ Magenta piece (top-right) -->
+              <g>
+                <ellipse cx="173" cy="39" rx="10.5" ry="6.2" fill="url(#qc-mag-disc)" stroke="#fae8ff" stroke-opacity="0.7" stroke-width="1" />
+                <circle cx="182" cy="33" r="4.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="0.9" />
+                <text x="182" y="35.3" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="6.5" font-weight="700">γ</text>
+              </g>
+
+              <!-- Entangled α Magenta piece (center-right) -->
+              <g>
+                <ellipse cx="138" cy="61" rx="11" ry="6.6" fill="url(#qc-mag-disc)" stroke="#fae8ff" stroke-opacity="0.75" stroke-width="1" />
+                <circle cx="148" cy="54" r="5.2" fill="#0f172a" stroke="#e2e8f0" stroke-width="0.9" />
+                <text x="148" y="56.3" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="6.8" font-weight="700">α</text>
+              </g>
+
+              <!-- Entangled α Blue piece (bottom-left) -->
+              <g>
+                <ellipse cx="52" cy="117" rx="13" ry="7.8" fill="url(#qc-blue-disc)" stroke="#e0f2fe" stroke-opacity="0.8" stroke-width="1.1" />
+                <circle cx="64" cy="109" r="5.6" fill="#0f172a" stroke="#e2e8f0" stroke-width="0.9" />
+                <text x="64" y="111.5" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="7.2" font-weight="700">α</text>
+              </g>
+
+              <!-- Teleporting Blue piece arriving on target -->
+              <ellipse cx="183" cy="87" rx="11" ry="6.6" fill="url(#qc-blue-disc)" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.2" />
+            </svg>
           </div>
           <div class="game-card__body">
             <h2 class="game-card__title">Quantum Checkers</h2>
