@@ -131,7 +131,7 @@ Every game was audited across code structure, timestep determinism, bugs/broken 
 
 #### Target Architecture & Modes
 - Refactor into `window.QC`: `rules.js` (board representation, mandatory jump enforcement, quantum entanglement state, teleport rules), `ai.js` (negamax/alpha-beta search understanding jump chains and entangled pairs), `audio.js`, `game.js`.
-- Add `mode-bar`: **Vs AI (Novice / Tactical / Ace)** and **2P Local**.
+- Board-first tabletop UI: board-anchored New Match setup overlay (**Novice / Tactical / Ace AI & 2-Player Local**); no separate mode-bar.
 
 #### Gameplay & Mechanics Upgrades
 - **True Quantum Entanglement:** At match start (or via limited Quantum Link charges), pair pieces on opposite colors/ranks with matching phase indicators (α / β / γ glyphs + faint SVG/CSS entanglement tether).
@@ -148,9 +148,9 @@ Every game was audited across code structure, timestep determinism, bugs/broken 
 - `arcade.quantum-checkers.muted`
 
 #### Session Checklist
-- [ ] **Session 1:** Fix mandatory multi-jump lock, remove inline `onclick`, and implement clean `rules.js` with entanglement state & visual tether rendering.
-- [ ] **Session 2:** Implement 3-tier `ai.js` (time-sliced / bounded-depth search) + `mode-bar` selector.
-- [ ] **Session 3:** Add procedural `audio.js`, phase-shift particles, Quick Rules modal, and guarded `localStorage` stats.
+- [x] **Session 1:** Fix mandatory multi-jump lock, remove inline `onclick`, and implement clean `rules.js` with entanglement state & visual tether rendering.
+- [x] **Session 2:** Implement 3-tier `ai.js` (time-sliced / bounded-depth search) + board-anchored New Match setup overlay (Novice / Tactical / Ace AI & 2-Player Local).
+- [x] **Session 3:** Add procedural `audio.js`, phase-shift particles, Quick Rules modal, and guarded `localStorage` stats.
 
 ---
 
