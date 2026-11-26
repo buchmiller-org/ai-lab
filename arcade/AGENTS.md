@@ -144,6 +144,6 @@ When promoting an experimental prototype from `sandbox/` to `arcade/`:
 
 ## Quality Benchmark & Upgrade Roadmap
 
-- **Reference Benchmark:** [`gravity-wars/`](gravity-wars/) sets the standard for Arcade polish (modular `window.<NS>` IIFEs, fixed-timestep physics, 3-mode menu/in-game switcher with 3-tier AI and star-rated challenges, zero-dependency Web Audio + Mute toggle, HiDPI VFX canvas, guarded `localStorage` persistence, and inline `<svg>` card artwork).
-- **Portfolio Upgrade Plan:** See [`_ideas/arcade-quality-roadmap.md`](../_ideas/arcade-quality-roadmap.md) for the per-game audit, bug triage, priority tiers, and session checklists across all other arcade games.
+- **Polish Standard (Craft, Not UI Cloning):** [`gravity-wars/`](gravity-wars/) sets the bar for Arcade *craft*—crisp HiDPI rendering, frame-rate-independent simulation, zero-dependency procedural Web Audio + Mute toggle, guarded `localStorage`, and bespoke inline `<svg>` card artwork. **However, never clone Gravity Wars' 3-card startup menu or `.mode-bar` onto other genres.** Every game must keep and polish its own natural UX flow (instant canvas overlays for coin-op action, board-first layouts for tabletop, native consoles/dashboards for puzzle, deckbuilder, tower defense, and idle games).
+- **Portfolio Upgrade Plan:** See [`_ideas/arcade-quality-roadmap.md`](../_ideas/arcade-quality-roadmap.md) for the tailored per-game audit, bug triage, bespoke design plans, and session checklists across all arcade games.
 

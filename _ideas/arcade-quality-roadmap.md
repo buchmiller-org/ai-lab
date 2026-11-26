@@ -1,9 +1,19 @@
-# The Arcade — Quality Roadmap & Gravity Wars Benchmark
+# The Arcade — Tailored Quality & Polish Roadmap
 
 **Status:** Living Roadmap (`arcade/`)  
-**Reference Benchmark:** [Gravity Wars](../arcade/gravity-wars/index.html) (`arcade/gravity-wars/`)
+**Craft Inspiration:** [Gravity Wars](../arcade/gravity-wars/index.html) (`arcade/gravity-wars/`)
 
-This document captures what makes `arcade/gravity-wars/` the quality benchmark for The Arcade and lays out concrete, multi-session upgrade plans to bring the other 14 arcade games up to a comparable level of polish, reliability, game feel, and player retention.
+This document lays out concrete, **genre-tailored** upgrade plans to bring every game in `arcade/` up to the level of craft, game feel, audio-visual juice, and engineering polish demonstrated in `gravity-wars/`—**without homogenizing the games or copying the same UI/menu structure across the suite**.
+
+> **CRITICAL DESIGN PRINCIPLE — Polish the Individual Game, Never Clone the Shell:**
+> - **NO Cookie-Cutter Menus or `.mode-bar` Cloning:** Do **not** copy Gravity Wars' 3-card startup `<section class="menu">` or persistent `.mode-bar` into other games. That layout fits a turn-based artillery game (`Vs AI` / `2P` / `Challenges`); it hurts coin-op action games, puzzles, deckbuilders, tower defense, and idle games.
+> - **NO Bolted-On Filler Modes:** Do **not** invent extra modes ("Blitz", "Sudden Death", "Time Attack") just to fill a mode switcher. One deep, well-tuned, genuinely fun core loop beats four shallow modes. Only offer opponent/setup choices where the genre naturally demands it (e.g., `1P vs AI` vs `2P` in a 2-player board game).
+> - **Preserve Each Game's Native UX Flow:**
+>   - *Coin-op reflex & endless games* (`bit-breaker`, `gravity-drop`, `parallax-runner`, `starfield-survivor`): Keep translucent in-canvas overlays ("Tap or press Space to start" → instant action → 1-tap retry). Zero separate menu screens between the player and the arena.
+>   - *Level-based & puzzle games* (`grid-lock`, `pixel-maze`, `glyph-decoder`): Keep the puzzle/maze front-and-center with existing overlay panels, smooth stage transitions, or compact level drawers.
+>   - *Systems, strategy & idle games* (`rogue-signal`, `tower-surge`, `asteroid-miner`): Enhance their bespoke interfaces (probe sector map & card table, tower build bar & inspector, zero-menu clicker dashboard).
+>   - *Tabletop board games* (`quantum-checkers`): Keep the board immediately visible on load with compact inline opponent controls (`1P vs AI` / `2P`) rather than hiding the board behind a menu page.
+> - **Unobtrusive Audio Toggle:** Place a compact mute button (`🔊` / `🔇`, `M` shortcut) cleanly in `.arcade-header` or the game's existing control bar.
 
 > **Repository Guardrails (Apply to Every Upgrade Session):**
 > - Pure static HTML/CSS/JS only (no `npm`/`pnpm`, no `package.json`, no build step).
@@ -15,496 +25,372 @@ This document captures what makes `arcade/gravity-wars/` the quality benchmark f
 
 ---
 
-## 1. The Gravity Wars Benchmark (8 Quality Pillars)
+## 1. What "Gravity Wars Quality" Means (Universal Craft, Bespoke Expression)
 
-`arcade/gravity-wars/` achieves console/indie arcade feel inside a zero-dependency static folder (~3.4k lines across clean, single-purpose files) built iteratively across 4 focused sessions. Its quality rests on eight transferable pillars:
+What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of care put into physics, feedback, sound, and visual clarity. Those qualities translate **differently** to every genre:
 
-1. **Modular Architecture & Deterministic Simulation (`window.<NS>`)**
-   - Splits responsibilities across small, readable IIFE modules attached to a shared namespace (`window.GW` across `entities.js`, `physics.js`, `weapons.js`, `challenges.js`, `ai.js`, `audio.js`, `renderer.js`, and `game.js`).
-   - Decouples simulation from display refresh rate using a fixed timestep (`FRAME_DT = 1 / 60`), `SUBSTEPS = 8` physics sub-stepping, a fixed logical arena (`WORLD = { width: 800, height: 600 }`), and a seeded PRNG (`mulberry32`) for reproducible layouts.
+1. **Make the Core Mechanic Genuinely Fun ("Game Feel & Depth")**
+   - Deliver on every promise made on the game's landing card and `<meta name="description">`.
+   - Add mechanics that deepen *that specific genre*: chain-reaction bricks and magnet serves in a brick-breaker; true gravitational shear & risk-dives in a vertical dodger; tactile sliding detents & exit animations in a block puzzle; synesthetic musical notes in a pattern decoder; active drill heat & rare comets in an idle miner.
 
-2. **Structured Multi-Mode Loop & Onboarding (`mode-bar`)**
-   - Provides three distinct ways to play from the title screen and switchable in-game via a persistent `mode-bar`:
-     - **Vs AI:** Three named tiers (`novice`, `tactical`, `ace`) with minimum think pacing (`MIN_THINK_TIME = 0.8`) and time-sliced rollout search (`MAX_PROJECTIONS = 40`, `PROJECTIONS_PER_FRAME = 2`, `FRAME_BUDGET_MS = 4`) so the UI never freezes.
-     - **2P Local:** Seamless pass-and-play / split-input competition.
-     - **Solo Challenges:** 6 curated puzzle/skill levels (`First Light`, `Event Horizon`, `Shield Arc`, `Slalom`, `The Corridor`, `Singularity Gauntlet`) with par shot targets and 1–3 star ratings.
+2. **Bespoke Procedural Web Audio (`audio.js`)**
+   - Zero-dependency Web Audio synthesis (`AudioContext` unlocked safely on first user gesture) tailored to the game's theme—never generic beeps:
+     - *Mechanical/tactile clacks* for board & sliding-block puzzles (`quantum-checkers`, `grid-lock`).
+     - *Harmonic rising scales & combo synths* for arcade action (`bit-breaker`, `gravity-drop`).
+     - *Depth-filtered / spatial audio* for layered movement (`parallax-runner`, `pixel-maze`).
+     - *Sci-fi radio telemetry, turret punch, or geological crunch* (`rogue-signal`, `tower-surge`, `asteroid-miner`).
+   - Persist mute preference in `arcade.<game-name>.muted` via a clean header toggle.
 
-3. **Zero-Dependency Procedural Web Audio (`audio.js`)**
-   - Synthesizes all SFX and ambient telemetry in real time via Web Audio API (`AudioContext` + cached noise buffer + filtered oscillators): launch cues per weapon, ambient propulsion/gravity proximity hums, explosion impacts, turn chimes, and synth victory/defeat fanfares.
-   - Safe against autoplay restrictions (unlocks cleanly on first user gesture) and exposes a persistent header Mute toggle.
-   - **Audit Finding:** Across all 15 games in `arcade/`, `gravity-wars` is currently the **only** game with Web Audio (`audio.js` / mute toggle). The other 14 games are completely silent—even where card copy advertises audio.
+3. **Crisp Rendering & Kinetic Visual Feedback**
+   - **Canvas games:** Render on HiDPI (`devicePixelRatio`) canvases mapped to consistent logical coordinates so visuals are razor-sharp on Retina/4K displays and difficulty never warps with browser window size.
+   - **DOM/SVG games:** Use smooth GPU-composited transforms, clear hover/anticipation previews, SVG arcs/tethers, and satisfying completion animations.
+   - Layer meaningful feedback—hitstop, directional sparks, near-miss graze flashes, subtle collision micro-shake, and clear hazard telegraphs.
 
-4. **HiDPI Canvas Visual Craft & Game Feel (`renderer.js`)**
-   - Renders into DPI-scaled canvases mapped cleanly to logical `WORLD` coordinates so lines, typography, and bloom remain sharp on Retina/4K screens and responsive on mobile viewports.
-   - Adds layered visual juice: additive motion ribbons, expanding shockwaves, directional debris bursts, floating contextual text, and damped trauma screen shake.
+4. **Deterministic Simulation & Bug-Free State**
+   - Action games must step velocities and timers using `dt` / fixed-timestep accumulators (`1/60`) rather than raw `requestAnimationFrame` frame counts so 60Hz, 120Hz, and 240Hz monitors play identically.
+   - Split scripts into clean modules (`audio.js`, `renderer.js`, etc.) **only as natural for that game's codebase**, extending existing namespaces (`RSGame`, `TS`, `Game`) rather than forcing identical boilerplates.
 
-5. **Multi-Modal Input & Accessibility**
-   - Combines direct canvas pointer/touch aiming (drag-and-pull / tap), precision UI controls (angle/power sliders and weapon selectors), and full keyboard navigation/shortcuts with visible `:focus-visible` states.
+5. **Natural, Genre-Appropriate Controls**
+   - Every game should feel great on both desktop and mobile/touch using inputs suited to its mechanics: direct block dragging (`grid-lock`), corridor-gliding swipes (`pixel-maze`), decoupled WASD vs pointer follow (`starfield-survivor`), unified `pointerdown` multi-tap (`asteroid-miner`), and number-key shortcuts (`glyph-decoder`, `tower-surge`).
 
-6. **Guarded Persistence (`Store`)**
-   - Wraps `localStorage` reads/writes in `try...catch` JSON helpers using strict namespacing: `arcade.gravity-wars.challenges`, `arcade.gravity-wars.ai-record`, and `arcade.gravity-wars.muted`.
-
-7. **Custom Landing Card Artwork (`arcade/index.html`)**
-   - Uses a dedicated inline `<svg class="gw-thumb-svg" viewBox="0 0 240 160">` scene in `arcade/index.html` with glowing orbital wells and trajectories instead of flat CSS divs or raw emoji placeholders.
-
-8. **Disciplined Multi-Session Build Cadence**
-   - Built sequentially in 4 clean passes: (1) deterministic physics & core game loop, (2) AI, challenges & arsenal variety, (3) HiDPI VFX & procedural audio, (4) UI polish, accessibility & SVG landing artwork.
+6. **Custom Landing Card Artwork (`arcade/index.html`)**
+   - When finishing a game's final upgrade session, replace flat emoji/CSS placeholder art on `arcade/index.html` with a custom `<svg viewBox="0 0 240 160">` illustration capturing that game's signature look.
 
 ---
 
-## 2. Arcade Portfolio Triage Matrix & Priority Tiers
+## 2. Portfolio Status & Triage Matrix
 
-Every game was audited across code structure, timestep determinism, bugs/broken promises, AI/modes, audio/VFX, input ergonomics, and `localStorage` hygiene.
-
-### Portfolio Overview
-
-| Priority | Game | Current Strengths | Critical Bugs & Quality Gaps | Target Sessions |
+| Priority | Game | Genre & Native UX | Key Bugs & Tailored Upgrade Focus | Status |
 | --- | --- | --- | --- | --- |
-| **Tier 1** | [`warp-chess`](../arcade/warp-chess/index.html) | Uses `chess.js` CDN for core legality; distinct 2-portal concept | Carries `⚠️ EARLY ACCESS` banner; fragile `600ms` `setTimeout` `remove()`/`put()` portal hack corrupts state & skips click-locks; unused `#captured-pieces`; no AI; no audio; no persistence | 3–4 |
-| **Tier 1** | [`quantum-checkers`](../arcade/quantum-checkers/index.html) | Clean board UI; limited `teleports` budget (`2` each) | Card promises *"entangled pieces"*, but zero entanglement exists; `handleCellClick` allows selecting another piece mid-multi-jump (breaks mandatory captures); inline `onclick`; no AI; no audio; no persistence | 3 |
-| **Tier 1** | [`cyber-pong`](../arcade/cyber-pong/index.html) | Plays cleanly for 1P/2P with basic ball trail | Meta description promises *"explosive power-ups"*, none exist; keyboard-only (unplayable on touch/mobile); unscaled frame-rate speed (`INITIAL_BALL_SPEED = 2.8` per rAF); `image-rendering: pixelated`; no `dt`; no audio; no persistence | 2–3 |
-| **Tier 1** | [`grid-lock`](../arcade/grid-lock/index.html) | Clean grid routing mechanic (`levels.js`) & node logic | **Crash bug:** `loadLevel` calls undefined `showOverlay(overlayGameComplete)` after Level 3 (`ReferenceError`); only 3 levels exist; no undo, no par/stars, no keyboard controls, no audio | 3 |
-| **Tier 2** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Has `particles.js` debris & smooth paddle concept | Lacks `.bg-grid`/`.orb` wrapper & `user-scalable=no`; zero touch input; `update(dt)` ignores `dt`; edge paddle bounce unnormalized (velocity spike); only 1-hit bricks & 2 power-ups; unguarded `localStorage`; no audio | 2–3 |
-| **Tier 2** | [`neon-snake`](../arcade/neon-snake/index.html) | Responsive mobile D-pad + swipe + swipe-safe layout | Card promises *"pulsing beats"*, completely silent; single `nextDir` drops rapid 2-key turns inside a `140ms` tick; single food/mode; discrete non-interpolated movement | 2 |
-| **Tier 2** | [`gravity-drop`](../arcade/gravity-drop/index.html) | High-speed descent loop + trail + mobile controls | Card promises *"shifting gravity fields"*, but `barriers` are only static horizontal bars; fixed `400x600` non-HiDPI canvas; frame-rate dependent (`fallSpeed` unscaled by `dt`); no audio | 2–3 |
-| **Tier 2** | [`parallax-runner`](../arcade/parallax-runner/index.html) | Unique 3-lane depth-switching runner concept | Independent per-layer `obstacles` spawning can generate impossible triple-lane walls; frame-rate dependent (`frameCount++`, `speed` per rAF); unguarded `localStorage`; no visible touch buttons; no audio | 2–3 |
-| **Tier 2** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Kruskal maze generation + fog-of-war concept + difficulties | Zero in-game HUD (no timer/steps visible while playing); redraws static maze walls + `shadowBlur` every `rAF` frame; swipe-per-single-cell tedious on 40×40 grids; no hazards/items/par; no audio | 2–3 |
-| **Tier 3** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deepest strategy loop (`RSData`/`RSEngine`/`RSRender`/`RSGame`) | **Card bug:** `playCard()` resolves `Power Cycle` (`discardHand: true, draw: 4`) *before* removing the card from `hand`, discarding an innocent drawn card & duplicating `Power Cycle`; zero `localStorage` persistence; no Draw/Discard modal; no audio | 2 |
-| **Tier 3** | [`tower-surge`](../arcade/tower-surge/index.html) | Clean `TS` namespace, range previews, wave scaling & persistence | Single hardcoded map; Resume replaces Start with no `"New Game"` option; no `2x` speed or targeting priority; only 3 towers; fixed canvas; unguarded `localStorage.getItem`; no audio | 2–3 |
-| **Tier 3** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Solid `Entity`/`Renderer`/`Game` split, enemies & XP progression | Canvas size tracks raw `container.clientWidth` (viewport size alters arena difficulty); keyboard offset fights mouse lerp; unguarded `localStorage.getItem`; purely passive dodging; no audio | 2 |
-| **Tier 3** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Tactile grid pad, crisp visual symbols, streak scoring | One wrong tap triggers instant Game Over without showing expected pattern; `setInterval` timer (`100ms`); no `1–9`/`Backspace` keyboard shortcuts; single Endless mode; no audio | 2 |
-| **Tier 3** | [`asteroid-miner`](../arcade/asteroid-miner/index.html) | Clean incremental loop, upgrades, auto-miners & persistence | Dual `click`+`touchstart` binding on `#asteroid` instead of unified `pointerdown`; no offline idle gain, no prestige/save reset, no active meteor/overcharge events; no audio | 2 |
-
-### Tier Definitions
-- **Tier 1 (Immediate Triage & Structural Repairs):** Games with runtime crashes, state-corrupting gameplay bugs, unplayable mobile gaps, or flagship features explicitly promised on the Arcade landing card that are currently unimplemented.
-- **Tier 2 (Simulation Determinism, Depth & Game Feel):** Action/arcade games held back by frame-rate dependence (`dt` bugs), missing HiDPI scaling, shallow mode/power-up variety, and silence.
-- **Tier 3 (Systems Polish & Meta-Progression):** Already strong games (including multi-module designs like `rogue-signal`, `tower-surge`, and `starfield-survivor`) that primarily need targeted bugfixes, audio synthesis, quality-of-life HUD improvements, and meta-progression/persistence.
+| **Done** | [`warp-chess`](../arcade/warp-chess/index.html) | Portal Chess | Deterministic warp engine, telefrag rules, 3-tier AI, warp puzzles, SVG beams & audio | ✅ Complete |
+| **Done** | [`cyber-pong`](../arcade/cyber-pong/index.html) | Cyber Paddle Duel | Sub-stepped `1/60` physics, 5 mid-court anomalies, 3-tier AI, mouse/dual-touch, audio | ✅ Complete |
+| **Done** | [`neon-snake`](../arcade/neon-snake/index.html) | Rhythm Neon Snake | 2-step turn buffer, sub-tick HiDPI interpolation, speed-locked synth beat, combos | ✅ Complete |
+| **Tier 1** | [`quantum-checkers`](../arcade/quantum-checkers/index.html) | Tabletop Board Strategy (Board-first UI) | Missing promised piece entanglement; multi-jump piece-switch bug; inline `onclick`; needs inline 1P AI opponent, quantum tethers & tactile audio | Pending (3 sessions) |
+| **Tier 1** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | **Crash bug:** `loadLevel` calls undefined `showOverlay(overlayGameComplete)` after Level 3; only 3 levels; needs exit gate visual, buttery drag physics, Undo, 18+ BFS-verified levels & slide clacks | Pending (3 sessions) |
+| **Tier 2** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Ignores `dt`; unnormalized edge-hit ball speed; no touch drag; missing `.bg-grid`/`.orb`; needs armored/explosive bricks, classic capsules, 10 stages & scale-climbing bounce audio | Pending (2–3 sessions) |
+| **Tier 2** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Static bars despite card promising *"shifting gravity fields"*; fixed `400×600` non-HiDPI; unscaled frame-rate speed; needs wind shear, gravity cores, graze/dive heat & wind synth | Pending (2 sessions) |
+| **Tier 2** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Uncoordinated per-layer spawning creates impossible 3-lane walls; frame-rate dependent; unguarded `localStorage`; needs fair wave director, depth-of-field visuals, touch buttons & plane-filtered audio | Pending (2 sessions) |
+| **Tier 2** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Progressive Labyrinth Climb (In-canvas screens) | Redraws all static walls + `shadowBlur` every frame; no live HUD; 1-cell-per-swipe touch tedium; needs offscreen wall cache, corridor glide, sonar ping, key-gates & cavern audio | Pending (2 sessions) |
+| **Tier 3** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | **Card bug:** `playCard()` resolves `Power Cycle` *before* removing card from `hand`; no `localStorage` run-save; no Draw/Discard pile viewer; needs combat VFX & radio-synth audio | Pending (2 sessions) |
+| **Tier 3** | [`tower-surge`](../arcade/tower-surge/index.html) | Tactical Wave Defense (HUD + build bar + inspector) | `"Resume Campaign"` hides `"New Game"` completely; 1 hardcoded map; fixed non-HiDPI canvas; no `2×` speed or target priority; needs Cryo slow tower, 3 maps & turret audio | Pending (2 sessions) |
+| **Tier 3** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Bullet-Hell Survival (Instant arena launch) | Arena size equals raw viewport pixels (breaks fairness); WASD fights mouse lerp; passive dodging only; needs fixed logical arena + HiDPI, graze-charged EMP/Dash & threat telegraphs | Pending (2 sessions) |
+| **Tier 3** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Alien Pattern Cryptograph (Console screen flow) | 1 mistake = instant Game Over with zero answer reveal; `setInterval` timer; no `1–9` keys; silent despite memory gameplay begging for tonal glyph melodies | Pending (2 sessions) |
+| **Tier 3** | [`asteroid-miner`](../arcade/asteroid-miner/index.html) | Idle / Active Space Miner (Zero-menu dashboard) | Duplicate `click`+`touchstart` listeners; no offline progress, no prestige loop, no Reset Save; needs unified `pointerdown`, drill heat combo, drifting comets & crunch/laser audio | Pending (2 sessions) |
 
 ---
 
-## 3. Per-Game Audit & Multi-Session Upgrade Plans
+## 3. Completed Upgrades (Reference History)
+
+### 1. Warp Chess (`arcade/warp-chess/`) — ✅ Complete
+- [x] **Session 1:** Deterministic synchronous warp engine, animation input lock, portal-exit previews, and `#captured-pieces` material bar.
+- [x] **Session 2:** Time-budgeted warp-aware chess AI (`ai.js`) across 3 tiers + move history / undo.
+- [x] **Session 3:** Procedural `audio.js`, warp beam SVG animations, keyboard navigation, 6 seeded Warp Puzzles, custom SVG card art, and `EARLY ACCESS` removal.
+
+### 2. Cyber Pong (`arcade/cyber-pong/`) — ✅ Complete
+- [x] **Session 1:** Fixed `FRAME_DT = 1/60` sub-stepped physics, HiDPI `renderer.js`, and mouse + dual-zone touch paddle controls.
+- [x] **Session 2:** 5 mid-court power-up anomalies, 3-tier AI, and Arcade/Classic ruleset toggle.
+- [x] **Session 3:** Procedural `audio.js`, chromatic goal shockwaves, guarded `localStorage` stats, and custom SVG card art.
+
+### 3. Neon Snake (`arcade/neon-snake/`) — ✅ Complete
+- [x] **Session 1:** 2-step FIFO turn queue, HiDPI canvas with sub-tick interpolation, and grid variations.
+- [x] **Session 2:** Procedural `audio.js` with speed-reactive pulsing synth beat, combo multiplier orbs, particle bursts, and custom SVG card art.
 
 ---
 
-### 1. Warp Chess (`arcade/warp-chess/`) — **Tier 1**
+## 4. Tailored Per-Game Upgrade Plans (Remaining 11 Games)
+
+---
+
+### 4. Quantum Checkers (`arcade/quantum-checkers/`) — **Tier 1**
 
 #### Current State & Verified Issues
-- `index.html` displays a prominent `⚠️ EARLY ACCESS` banner (`L30-32`) and contains an empty `#captured-pieces` container (`L38`) that `game.js` never populates.
-- `handleTeleport` (`game.js` L154–190) performs standard `game.move()`, waits `600ms` via `setTimeout`, and mutates the board behind `chess.js`'s back using `game.remove(target)` and `game.put(movedPiece, exitPortal)`.
-  - Clicks are not locked during the `600ms` timeout, allowing race conditions.
-  - Because `chess.js` evaluates move legality, check, checkmate, and pins *before* teleportation occurs, portal exits cannot put the opponent in check safely or trigger legitimate warp captures/evasion, and `remove`/`put` resets castling/state expectations.
-- Strictly 2P local with zero AI, zero move history/undo, zero Web Audio, and zero `localStorage` persistence.
+- **Missing Signature Mechanic:** Landing card and `<meta name="description">` promise *"teleportation and entangled pieces"*, yet `game.js` only implements standard 2P checkers with `teleports = { 1: 2, 2: 2 }` and **zero entanglement**.
+- **Mandatory Multi-Jump Bug (`game.js` L113 `handleCellClick`):** During a multi-jump capture chain, clicking a different friendly piece switches selection instead of locking the active jumping piece until its capture chain finishes.
+- Uses inline `onclick="initGame()"` (`index.html` L33, L53), has no AI opponent (impossible to play solo), no sound effects, and no `localStorage`.
 
-#### Target Architecture & Modes
-- Split into `window.WC` modules: `portals.js` (portal generation & warp rules), `ai.js` (alpha-beta / minimax with positional tables + warp evaluation), `audio.js`, `renderer.js` (DOM/SVG board overlay for portal beams & check pulses), and `game.js`.
-- Add `mode-bar`: **Vs AI (Novice / Tactical / Ace)**, **2P Local**, and **Daily/Seeded Portal Puzzles** (4–6 curated mate-in-1/2 warp challenges with star/par tracking).
+#### Native UX & Tailored Design (No Separate Menu Screen)
+- **Keep the Tabletop Board Immediate:** Load straight into the glowing quantum board (`#panel-2` top, `#board` center, `#panel-1` bottom)—do **not** hide the board behind a multi-card mode menu.
+- **Inline Opponent & Rules Controls:** Place a sleek opponent pill right inside `#panel-2` (`🤖 AI: Easy / Med / Hard` ↔ `👤 Player 2`) plus a compact `? Rules` popover button and `🔊` mute toggle next to `Restart` in `.arcade-header__right`.
+- **True Quantum Entanglement:** Pair 2–3 pieces per side at match start as entangled twins (`α`, `β`, `γ` badges + a subtle glowing SVG quantum tether arc drawn across the board when hovering/selecting either twin):
+  - *Quantum Coupled Leap / Phase Shield:* When one entangled twin is promoted to King, its surviving twin also resonates (gains a 1-turn **Phase Shield** immune to capture or instant promotion if on the far half), OR players can spend a turn's Quantum Charge to **Swap** the positions of their two entangled twins—creating mind-bending setups without breaking checkers readability. Document the exact rule in a crisp 3-bullet `? Rules` card.
+- **Fix Multi-Jump Lock & Upgrade Teleports:** Lock selection to the jumping piece mid-chain (with pulsing capture rings and an explicit "Chain Jump!" indicator), preview valid teleport landing squares clearly, and replace inline `onclick` with `addEventListener`.
+- **Solo AI (`ai.js`):** Negamax / alpha-beta search (3 depths) that evaluates multi-jumps, king promotion, teleport threats, and entangled pairs, with a brief natural `350ms` move delay.
 
-#### Gameplay & Mechanics Upgrades
-- Replace the fragile `setTimeout` board mutation with deterministic synchronous turn state transitions:
-  - Lock input during brief visual animation (`isAnimating`), compute post-warp FEN cleanly, resolve portal exit captures (with warp-shield/self-capture prevention rules made explicit in a collapsible Rules popover), and check win/check status *after* the warp resolves.
-- Populate `#captured-pieces` with material advantage calculation (`+3`, etc.) and highlight valid portal-exit previews on hover/selection so players can see *where* a piece will emerge before committing the move.
-- Remove the `⚠️ EARLY ACCESS` banner once warp resolution, input locking, and captures are rock solid.
-
-#### Audio & FX
-- Synthesized crystal/slide wood-synth taps, harmonic portal whoosh + shimmer on warp, warning chord on Check, and victory/stalemate stingers.
-- SVG beam arc connecting entry and exit portals during warp transitions.
-
-#### Persistence Keys
-- `arcade.warp-chess.record` (Vs AI win/loss/draw stats per tier)
-- `arcade.warp-chess.puzzles` (completed puzzle IDs & best moves)
-- `arcade.warp-chess.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Tactile glass/slate disc slide & clack, ascending harmonic tones on multi-jump chains, sci-fi phase-shift warble on Teleport/Swap, king-crown chord.
+- **Visuals:** Smooth CSS/FLIP piece slide & jump-arc animations, SVG entanglement tether overlay above `#board`, captured piece counters inside `#panel-1`/`#panel-2`.
+- **Storage:** `arcade.quantum-checkers.stats` (wins/losses), `arcade.quantum-checkers.settings` (opponent choice), `arcade.quantum-checkers.muted`.
 
 #### Session Checklist
-- [x] **Session 1:** Fix deterministic warp engine, input lock during animation, portal-exit preview indicators, and `#captured-pieces` material bar.
-- [x] **Session 2:** Build time-budgeted chess + warp AI (`ai.js`) across 3 difficulty tiers + move history / undo in casual modes.
-- [x] **Session 3:** Add procedural `audio.js`, warp beam SVG animations, keyboard navigation, and 6 seeded Warp Puzzles; remove `EARLY ACCESS` banner and run final QA.
+- [ ] **Session 1:** Fix mandatory multi-jump lock, remove inline `onclick`, implement Quantum Entanglement pairs + SVG tether overlay + smooth piece slide/teleport animations, and add `? Rules` popover.
+- [ ] **Session 2:** Add inline `1P vs AI (Easy/Med/Hard) / 2P` opponent toggle in `#panel-2`, build bounded negamax `ai.js`, add procedural `audio.js` + header mute, guarded `localStorage`, and custom `240×160` SVG card thumbnail.
 
 ---
 
-### 2. Quantum Checkers (`arcade/quantum-checkers/`) — **Tier 1**
+### 5. Grid Lock (`arcade/grid-lock/`) — **Tier 1**
 
 #### Current State & Verified Issues
-- Landing card & `<meta name="description">` promise *"teleportation and entangled pieces"*, yet `game.js` only implements basic 2P checkers plus a hardcoded `teleports = { 1: 2, 2: 2 }` swap/move budget. Zero entanglement mechanics exist.
-- **Multi-jump bug (`game.js` L113 `handleCellClick`):** While inside a mandatory capture chain, clicking another friendly piece cancels the current selection and switches pieces instead of locking the jumping piece until no jumps remain.
-- `index.html` uses inline `onclick="initGame()"` handlers (`L33, L53`) instead of clean event listeners.
-- Zero AI opponent, zero audio, and zero `localStorage`.
+- **Genre:** Sliding-block spatial escape puzzle (Rush Hour style: slide horizontal `axis: 'h'` and vertical `axis: 'v'` blocks inside a `6×6` `#game-board` to slide the orange `isTarget: true` block out).
+- **Blocking Crash Bug (`game.js` L76–79):** `loadLevel(index)` calls `showOverlay(overlayGameComplete)` when `index >= LEVELS.length`—neither identifier exists (`showPanel` is used everywhere else), throwing an uncaught `ReferenceError` after Level 3.
+- **Thin Content & Missing Goal Affordance:** `levels.js` only has **3 levels**, and `#game-board` has a solid uniform border on all four sides with no visible **Exit Gate** on row 3 (`y = 2`), so new players can't immediately see *where* the orange block escapes.
+- Missing Undo (`Z`), move-par star ratings, keyboard block selection/sliding, and mechanical sound effects.
 
-#### Target Architecture & Modes
-- Refactor into `window.QC`: `rules.js` (board representation, mandatory jump enforcement, quantum entanglement state, teleport rules), `ai.js` (negamax/alpha-beta search understanding jump chains and entangled pairs), `audio.js`, `game.js`.
-- Add `mode-bar`: **Vs AI (Novice / Tactical / Ace)** and **2P Local**.
+#### Native UX & Tailored Design (Keep Existing DOM Board & Overlay Manager)
+- **Preserve Existing Layout:** Keep `#hud`, `#game-board`, `#overlay-manager` (`#panel-start`, `#panel-win`, `#panel-levels`, plus a real `#panel-complete` for finishing all levels), and bottom `.controls-row`—do **not** add a Gravity Wars mode bar or endless mode clutter.
+- **Tactile Sliding-Block Feel:**
+  - Carve a glowing **Exit Gate notch & chevron beacon** on the right wall of row 3 (`y = 2`) of `#game-board`. When the target block reaches clear path to the exit, smoothly animate it **zooming out through the gate** with celebration sparks before `#panel-win` appears!
+  - Upgrade pointer dragging: track continuous smooth `transform` movement along the block's axis within `[minFree, maxFree]`, add subtle magnetic grid-cell snap detents, and trigger a crisp directional micro-bump + flash if dragged against a blocking piece.
+  - Add **`↶ Undo` (`Z` / `Backspace`)** in `.controls-row`, **Move Par & 1–3 Star Ratings** per puzzle (shown in `#panel-win` and on `#levels-grid` tiles), and full keyboard support (`Tab`/Arrows or click-to-select + Arrow keys to slide).
+- **Rich 20-Level Handcrafted Campaign (`levels.js`):**
+  - Expand from 3 levels to **20 progressive, BFS-verified levels** (guaranteed solvable with exact optimal move counts used to set 3-star pars), progressing from 4-move intro puzzles to 25+ move grandmaster jams, introducing immovable **Grid Lock Pillars (`1×1` static obstacles)** in later stages for fresh spatial puzzles.
 
-#### Gameplay & Mechanics Upgrades
-- **True Quantum Entanglement:** At match start (or via limited Quantum Link charges), pair pieces on opposite colors/ranks with matching phase indicators (α / β / γ glyphs + faint SVG/CSS entanglement tether).
-  - Moving or capturing an entangled piece imparts a defined tactical side-effect (e.g., phased/quantum-state toggle or synced defensive shield/swap option, clearly documented in an in-game Quick Rules tooltip).
-- **Mandatory Multi-Jump Lock:** Lock `activeJumpPiece` once a chain capture begins until all follow-up captures complete; highlight forced jump targets unmistakably.
-- **Quantum Teleport Upgrade:** Allow teleporting onto quantum nodes or safe squares with visual destination previews and prevent instant self-trap teleports if undesired.
-- Remove inline `onclick` attributes in favor of `addEventListener`.
-
-#### Audio & FX
-- Synthesized crisp disc clicks, chain-capture ascending pitch tones, quantum phase-shift chime on teleport/entanglement trigger, king-crowning fanfare.
-
-#### Persistence Keys
-- `arcade.quantum-checkers.stats` (AI wins/losses by tier)
-- `arcade.quantum-checkers.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Subtle mechanical magnetic tick as a block crosses each grid line while dragging, satisfying heavy detent clack on release, muted thud when blocked, electric gate-unlock + whoosh when the orange block escapes.
+- **Visuals:** Beveled cyber-acrylic block styling with axis grip grooves (so horizontal vs vertical constraint is readable at a glance even without color), exit laser indicator.
+- **Storage:** `arcade.grid-lock.progress` (`{ unlocked, scores, stars }` inside `try...catch`), `arcade.grid-lock.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix mandatory multi-jump lock, remove inline `onclick`, and implement clean `rules.js` with entanglement state & visual tether rendering.
-- [ ] **Session 2:** Implement 3-tier `ai.js` (time-sliced / bounded-depth search) + `mode-bar` selector.
-- [ ] **Session 3:** Add procedural `audio.js`, phase-shift particles, Quick Rules modal, and guarded `localStorage` stats.
+- [ ] **Session 1:** Fix `loadLevel` completion `ReferenceError` (`#panel-complete`), add visible row-3 Exit Gate + target escape animation, upgrade tactile drag detents/collision bumps, add Undo (`Z`) + keyboard controls, and par/star tracking.
+- [ ] **Session 2:** Author & BFS-verify 20 progressive sliding-block levels (including static Grid Pillars in later stages), add mechanical `audio.js` + mute button, and upgrade `arcade/index.html` card thumbnail to custom `240×160` SVG.
 
 ---
 
-### 3. Cyber Pong (`arcade/cyber-pong/`) — **Tier 1**
+### 6. Bit Breaker (`arcade/bit-breaker/`) — **Tier 2**
 
 #### Current State & Verified Issues
-- `<meta name="description">` promises *"explosive power-ups"*, yet zero power-ups exist in `game.js`.
-- **Keyboard-only input (`game.js` L68–86):** Listens only for `W`/`S` and `ArrowUp`/`ArrowDown`—completely unplayable on touch/mobile devices and misses smooth mouse tracking.
-- **Frame-rate dependent physics:** Uses `INITIAL_BALL_SPEED = 2.8` applied raw per `requestAnimationFrame` without `dt` scaling, making 120Hz/144Hz monitors run at 2x+ speed compared to 60Hz. Uses `setInterval` for countdowns.
-- Low-res `800x500` canvas styled with `image-rendering: pixelated`, hurting neon anti-aliased clarity; zero audio and zero `localStorage`.
+- **Physics & Timestep Bugs (`game.js`):** `update(dt)` (`L276`) receives `dt` but ignores it completely (runs 2×–4× too fast on high-refresh monitors). Paddle bounce (`L333–347`) sets `b.dx = hitOffset * b.speed * 1.5` without re-normalizing `[dx, dy]`, causing edge hits to spike ball velocity wildly.
+- **Zero Touch Support & Missing Backdrop:** Only listens to mouse `mousemove` and `Space`; unplayable on phones/tablets. Missing `.bg-grid`/`.orb` background elements and `user-scalable=no`.
+- **Flat Breakout Loop:** Only basic 1-hit bricks and 2 power-ups (`WIDE`, `MULTIBALL`), plus unguarded `localStorage` calls (`L30`, `L209`).
 
-#### Target Architecture & Modes
-- Refactor into `window.CP`: `physics.js` (fixed `FRAME_DT = 1/60` with sub-stepping for fast shots), `powerups.js`, `ai.js` (reaction-window + trajectory prediction tiers), `audio.js`, `renderer.js` (HiDPI canvas), `game.js`.
-- Add `mode-bar`: **Vs AI (Rookie / Cyber / Overdrive)**, **2P Local (Touch Zones + Dual Keys)**, and **Arcade Power-Up Chaos vs Classic Purist toggle**.
+#### Native UX & Tailored Design (Pure Coin-Op Breakout Flow)
+- **Keep Instant Overlay UX:** Keep the classic arcade stage view (`#hud` + `#game-stage` with `#start-overlay`, `#level-overlay`, `#game-over-overlay`)—click, tap, or press `Space` to launch the ball directly off the paddle! Zero menu screens or mode bars.
+- **True Breakout Depth & Stage Variety (`levels.js`):**
+  - Fix fixed-timestep `1/60` physics with sub-stepped swept brick/paddle collisions and normalized reflection angles (±62° max, affected subtly by paddle momentum).
+  - Add universal controls: touch-drag anywhere on/below canvas + tap-to-release ball, smooth mouse tracking, and `←/→` / `A/D` keys.
+  - Design **10 distinct neon brick formations** featuring **2–3 Hit Armored Bricks** (metallic glint + fracture lines), **Explosive Core Bricks** (detonate adjacent 3×3 bricks), and **Indestructible Ricochet Bumpers**.
+  - Expand falling power-up capsules: **Magnet Catch** (catch & re-aim ball), **Twin Laser Turrets** (click/tap/auto-fire plasma bolts from paddle edges), **Phase Fireball** (plows straight through bricks without bouncing), **Safety Barrier** (1-hit bottom laser floor), Wide Paddle, and Multiball.
 
-#### Gameplay & Mechanics Upgrades
-- **Fulfill Power-Up Promise:** Spawn collectible neon anomalies in mid-court (hit by the ball or triggered by timed gates): *Overcharge Smash* (high-speed fireball + curve), *Paddle Expand / Shrink*, *Split Multiball*, *Laser Barrier* (temporary goal shield), and *Phase Warp* (ball blinks forward).
-- **Universal Controls:** Support direct pointer/mouse paddle tracking in 1P, left/right touch drag zones on canvas for 2P mobile/tablet play, plus `W/S` and `↑/↓` keyboard support.
-- **HiDPI & Sub-Stepped Ball Physics:** Eliminate `image-rendering: pixelated`, scale canvas cleanly via `devicePixelRatio`, and run fixed `1/60` accumulator steps so ball speed and spin are identical on 60Hz, 120Hz, and 240Hz displays.
-
-#### Audio & FX
-- Pitch-escalating paddle hits (rising with rally speed/combo), bass wall thuds, power-up synth sweeps, goal explosion shockwaves + trauma screen shake + slow-mo impact flash on match point.
-
-#### Persistence Keys
-- `arcade.cyber-pong.stats` (best win streak, fastest rally speed, AI tier clears)
-- `arcade.cyber-pong.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Rising pentatonic synth notes as consecutive bricks break without touching the paddle (making long upper-wall bounces musical and euphoric!), metallic clang on armored bricks, explosive sub-boom on core bricks, laser pew.
+- **Visuals:** Restore `.bg-grid`/`.orb`, HiDPI canvas scaling, brief `35ms` micro-hitstop on explosive chain reactions, glowing ball ribbons, paddle thruster tilt.
+- **Storage:** `arcade.bit-breaker.best-score` (preserving existing key safely in `try...catch`), `arcade.bit-breaker.highest-stage`, `arcade.bit-breaker.muted`.
 
 #### Session Checklist
-- [x] **Session 1:** Implement fixed `FRAME_DT` accumulator + HiDPI `renderer.js` + mouse/dual-touch paddle controls.
-- [x] **Session 2:** Build 4–5 mid-court power-ups, 3-tier AI, and Classic/Arcade mode switcher.
-- [x] **Session 3:** Add procedural `audio.js`, impact sparks/chromatic goal shockwaves, and `localStorage` stats.
-
----
-
-### 4. Grid Lock (`arcade/grid-lock/`) — **Tier 1**
-
-#### Current State & Verified Issues
-- **Blocking Crash Bug (`game.js` L76–79):** `loadLevel(index)` checks `if (index >= LEVELS.length) { showOverlay(overlayGameComplete); return; }`—but neither `showOverlay` nor `overlayGameComplete` exist (`showPanel` is used everywhere else in `game.js`). Completing Level 3 via any path that hits `loadLevel(3)` throws a `ReferenceError` (and `checkWinCondition` L346–357 only hides `#btn-next` on the final level).
-- Only **3 levels** exist in `levels.js`, leaving the puzzle campaign thin.
-- Missing Undo move, par/star move-efficiency ratings, keyboard cursor controls, Web Audio, and full completion modal.
-
-#### Target Architecture & Modes
-- Refactor into `window.GL`: `levels.js` (12–15 handcrafted levels across 3 chapters + endless procedural generator), `solver.js` (BFS/verifier for daily/random levels), `audio.js`, `renderer.js` (smooth HiDPI trace flow & circuit pulse animations), `game.js`.
-- Add `mode-bar`: **Campaign (15 Levels)** and **Daily / Endless Procedural Grid**.
-
-#### Gameplay & Mechanics Upgrades
-- Immediately fix the completion flow (`showPanel` + proper Campaign Complete modal showing total stars, efficiency rating, and "Play Endless" CTA).
-- Add **Undo (`Z` / button)**, **Par & 1–3 Star Ratings** per level (based on move count & node efficiency), and **Arrow/WASD + Space** keyboard support alongside pointer drag-to-connect routing.
-- Introduce escalating puzzle mechanics in later chapters: **Signal Bridges (crossovers)**, **Color-Filtered Gateways**, and **Locked Relay Nodes** to justify 12–15 levels.
-
-#### Audio & FX
-- Rising pentatonic synth notes per connected cell (harmonic tension as paths lengthen), circuit lock-in chime when a pair completes, error buzz on invalid crosses, level-clear chord progression.
-
-#### Persistence Keys
-- `arcade.grid-lock.progress` (level unlock states, best moves, stars per level)
-- `arcade.grid-lock.muted`
-
-#### Session Checklist
-- [ ] **Session 1:** Fix `showOverlay`/`overlayGameComplete` crash, add Undo stack, and implement par/star rating + Level Select grid modal.
-- [ ] **Session 2:** Expand `levels.js` to 15 curated levels with Signal Bridges & Gateways + BFS-verified Endless procedural mode.
-- [ ] **Session 3:** Upgrade HiDPI neon circuit pulse rendering, keyboard navigation, and procedural `audio.js`.
-
----
-
-### 5. Bit Breaker (`arcade/bit-breaker/`) — **Tier 2**
-
-#### Current State & Verified Issues
-- `index.html` lacks `.bg-grid` and `.orb` suite wrappers and `user-scalable=no` viewport protection.
-- **Unplayable on Touch:** `game.js` only supports desktop mouse movement and `Space` launch—zero `touchstart`/`touchmove`/`pointermove` support.
-- **Physics & Timestep Bugs:** `update(dt)` (`L276`) accepts `dt` cleanly from `requestAnimationFrame` but completely ignores it, stepping positions linearly per frame! Paddle collision (`L333–347`) assigns `b.dx = hitOffset * b.speed * 1.5` without re-normalizing the `[dx, dy]` vector to `b.speed`, causing edge shots to move ~50%+ faster than center hits.
-- Thin content: 1-hit bricks only, only 2 power-ups (`WIDE`, `MULTIBALL`), unguarded `localStorage` (`L30`, `L209`), zero Web Audio.
-
-#### Target Architecture & Modes
-- Refactor into `window.BB`: `levels.js` (distinct stage patterns & brick archetypes), `physics.js` (fixed `FRAME_DT`, swept/sub-stepped ball collision), `particles.js`, `audio.js`, `renderer.js` (HiDPI), `game.js`.
-- Add `mode-bar`: **Arcade Stages (10+ curated levels)** and **Endless Brick Descent**.
-
-#### Gameplay & Mechanics Upgrades
-- Fix `dt` normalization using a fixed `1/60` accumulator + proper unit-vector reflection on paddle hit (varying angle up to ±60° while preserving exact speed magnitude).
-- Add touch/pointer paddle dragging + tap-to-launch + `A/D` / `←/→` keyboard fallback.
-- Expand brick types (2-hit armored, explosive bomb bricks, indestructible deflector bumpers, mystery capsules) and power-ups (`LASER`, `MAGNET CATCH`, `FIREBALL` piercer, `SLOW-MO`).
-- Restore `.bg-grid` / `.orb` styling and wrap `arcade.bit-breaker.high-score` reads/writes in `try...catch`.
-
-#### Audio & FX
-- Harmonic combo escalation (brick pitches climb up a synth scale until paddle touch resets combo), metallic clink on armored bricks, laser zap, explosion boom, power-up pickup chime.
-
-#### Persistence Keys
-- `arcade.bit-breaker.high-score`
-- `arcade.bit-breaker.stages` (unlocked stages & high stage stars)
-- `arcade.bit-breaker.muted`
-
-#### Session Checklist
-- [ ] **Session 1:** Fix fixed-timestep physics, vector speed normalization on paddle bounce, HiDPI scaling, and universal pointer/touch/keyboard input.
-- [ ] **Session 2:** Add brick variants (armored, bomb, bumper), 4 new power-ups, 10 handcrafted stages, and guarded `localStorage`.
-- [ ] **Session 3:** Add `.bg-grid`/`.orb` suite parity, procedural `audio.js`, trauma shake, and laser/fireball VFX.
-
----
-
-### 6. Neon Snake (`arcade/neon-snake/`) — **Tier 2**
-
-#### Current State & Verified Issues
-- Landing card (`arcade/index.html` L92) explicitly promises *"pulsing beats"*, yet the game has zero Web Audio.
-- **Input Buffer Bug (`game.js` L345–347):** Uses a single `nextDir` variable—pressing two quick orthogonal keys inside a `140ms` tick (e.g., Up → Left for a U-turn) overwrites `nextDir`, dropping the first turn and often causing accidental self-collision or missed corners.
-- Single basic gameplay mode (Classic grid wrap-around with 1 apple type); grid rendering jumps discretely per tick with zero sub-tick interpolation or food spawn anticipation.
-
-#### Target Architecture & Modes
-- Keep clean structure or modularize into `audio.js`, `renderer.js` (HiDPI + smooth head/tail interpolation between grid ticks), `game.js`.
-- Add `mode-bar`: **Classic**, **Solid Walls (High-Risk)**, **Portal Grid**, and **Speed Blitz**.
-
-#### Gameplay & Mechanics Upgrades
-- Replace single `nextDir` with a **2-input FIFO direction queue** (capped at length 2, validating each queued turn against the *previous queued direction*, never directly reversing 180°).
-- Add **combo multiplier timer** (eat food quickly to keep multiplier alive) and special bonus pickups (*Overclock Gold* timed orb, *Phase Shield* 1-hit self/wall buffer).
-- Smooth sub-tick visual interpolation on HiDPI canvas while keeping crisp deterministic grid logic.
-
-#### Audio & FX
-- **Deliver on "Pulsing Beats":** Subtle BPM-locked Web Audio synth bassline/pulse tied to snake speed (`tickMs`), plus pitched food-pickup arpeggios, phase-shield activation shimmer, and synth crash FX.
-
-#### Persistence Keys
-- `arcade.neon-snake.high-scores` (high score per mode, migrating or preserving `arcade.neon-snake.high-score`)
-- `arcade.neon-snake.muted`
-
-#### Session Checklist
-- [x] **Session 1:** Implement 2-step input queue, HiDPI canvas with sub-tick interpolation, and mode selector (Classic / Walls / Portal / Blitz).
-- [x] **Session 2:** Add procedural `audio.js` with speed-reactive pulsing synth beat, combo multiplier orbs, and particle burst / mute toggle.
+- [ ] **Session 1:** Restore `.bg-grid`/`.orb`, fix `1/60` sub-stepped physics & normalized paddle reflection, scale canvas to HiDPI, add touch-drag/tap controls, and guard `localStorage`.
+- [ ] **Session 2:** Build 10 stage layouts with Armored/Explosive/Bumper bricks + 6 classic capsules (Laser, Magnet, Fireball, Safety Floor, Wide, Multiball), rising-combo `audio.js`, and custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 7. Gravity Drop (`arcade/gravity-drop/`) — **Tier 2**
 
 #### Current State & Verified Issues
-- **Broken Card Promise (`arcade/index.html` L65):** Advertises *"Dodge shifting gravity fields"*—in reality `barriers` in `game.js` are purely static horizontal lines with gaps scrolling upward at constant speed.
-- Uses a fixed `400x600` non-HiDPI canvas and frame-rate-dependent updates (`fallSpeed += SPEED_INC` unscaled by `dt`), causing inconsistent speed across 60Hz/120Hz displays.
-- Zero Web Audio and limited depth variety (only gap width / scroll speed scale).
+- **Broken Card Hook (`arcade/index.html` L65):** Card copy promises *"Dodge shifting gravity fields"*, yet `game.js` only scrolls plain horizontal bars with static gaps.
+- Fixed `400×600` non-HiDPI canvas and unscaled per-frame `fallSpeed` (runs too fast on 120Hz+ screens), with zero audio.
 
-#### Target Architecture & Modes
-- Modularize into `audio.js`, `hazards.js` (real gravity wells/repulsors + shifting barriers), `renderer.js` (HiDPI), `game.js` with `FRAME_DT = 1/60` physics accumulator.
-- Add `mode-bar`: **Endless Descent** and **Time Trial / Depth Dash**.
+#### Native UX & Tailored Design (One-Tap Endless Freefall)
+- **Keep Instant Endless Flow:** Preserve the fast `#overlay-start` ("Press any key or tap to start") → immediate descent → `#overlay-gameover` 1-tap retry and mobile `◀ ▼ ▶` controls (plus direct touch-drag/tilt-feel steering). **No** mode switcher or separate menu.
+- **Make "Shifting Gravity Fields" Real Inside the Core Descent:**
+  - **Gravity Shear Streams:** Horizontal bands of animated neon chevrons/particles that push the falling orb left or right, requiring counter-steering or riding the current into offset gaps.
+  - **Singularity Cores & Repulsor Nodes:** Floating gravitational orbs between barrier layers that visibly bend your fall trajectory with pulsing field rings.
+  - **Shifting Phase Gates:** Barriers whose gap slides smoothly or flips polarity when passing through an inverter ring.
+  - **Risk-Dive (`▼` / `S` / `↓`) & Near-Miss Graze:** Skimming barrier edges or boosting downward through tight gaps ignites an **Overvelocity Multiplier** (`×2`..`×5`) with stretching speed-lines and blazing plasma trail.
 
-#### Gameplay & Mechanics Upgrades
-- **Implement Real Shifting Gravity Fields:**
-  - *Crosswind / Lateral Shear Zones* (visible vector chevrons shifting horizontal drift left/right).
-  - *Attractor / Repulsor Singularity Orbs* curving the falling orb's trajectory (`Physics` borrowed conceptually from Gravity Wars).
-  - *Phase-Invert Gates* that momentarily flip steer polarity or boost vertical drop with bonus score multipliers.
-- Convert to fixed-timestep `dt` simulation and HiDPI canvas scaling, keeping responsive swipe/tap/arrow input.
-- Add Near-Miss Graze & Risk-Dive bonus (holding Down or skimming barrier edges builds multiplier + glow).
-
-#### Audio & FX
-- Continuous low-pass filtered wind/gravity hum proportional to descent speed, field-shift sweep cues, graze sparks, barrier shatter/impact sub-bass.
-
-#### Persistence Keys
-- `arcade.gravity-drop.high-score` / `arcade.gravity-drop.stats`
-- `arcade.gravity-drop.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Dynamic low-pass wind/thruster rush that opens its filter cutoff when Risk-Diving (`▼`), magnetic hum near gravity cores, crisp graze zap, shatter impact on crash.
+- **Visuals:** Crisp HiDPI canvas with fixed `1/60` timestep, field-line distortion around gravity cores, speed-lines at high multiplier, floating `+GRAZE!` sparks.
+- **Storage:** `arcade.gravity-drop.high-score`, `arcade.gravity-drop.best-depth` (guarded `try...catch`), `arcade.gravity-drop.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Convert to fixed-timestep `dt` physics & HiDPI `renderer.js`; implement Near-Miss graze scoring.
-- [ ] **Session 2:** Build Lateral Shear Zones, Gravity Well/Repulsor hazards, and Phase-Invert Gates.
-- [ ] **Session 3:** Add procedural `audio.js` with velocity-reactive wind/field hum and polish mobile HUD/mute toggle.
+- [ ] **Session 1:** Upgrade to fixed `1/60` timestep & HiDPI canvas; implement Gravity Shear Streams, Attractor/Repulsor Cores, sliding gates, and Risk-Dive / Near-Miss Graze multiplier.
+- [ ] **Session 2:** Add velocity-reactive procedural `audio.js` + header mute button, warp/speed-line VFX polish, and custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 8. Parallax Runner (`arcade/parallax-runner/`) — **Tier 2**
 
 #### Current State & Verified Issues
-- **Impossible Wall Spawning (`game.js` L128–141):** `obstacles = [[], [], []]` calls `spawnObstacle(li)` independently for Foreground, Midground, and Background layers with no cross-layer clearance coordination—allowing unavoidable obstacles across all 3 depth layers at the same horizontal position.
-- Frame-rate dependent (`frameCount++`, `speed`, and jump arcs run per `requestAnimationFrame` tick rather than `dt`).
-- `localStorage` calls (`L56`, `L534`) omit `try...catch`.
-- Touch/mobile controls rely on invisible gestures/taps without clear on-screen Jump / Depth-Switch buttons or HUD indicators.
+- **Unfair Obstacle Spawning (`game.js` L128–141):** `spawnObstacle(li)` runs independently on Foreground, Midground, and Background planes with zero cross-plane coordination—creating unavoidable 3-layer brick walls.
+- Frame-rate dependent (`frameCount++`, `speed`, jump gravity per rAF frame), unguarded `localStorage` (`L56`, `L534`), zero visible mobile buttons, and zero audio.
 
-#### Target Architecture & Modes
-- Refactor into `audio.js`, `spawner.js` (fair cross-layer pattern generator ensuring ≥1 open lane at all times), `renderer.js` (HiDPI depth-fog & motion blur), `game.js` with `FRAME_DT = 1/60`.
-- Add `mode-bar`: **Endless Sector** and **Daily Seeded Run** (deterministic `mulberry32` obstacle sequence so players can compete on identical runs).
+#### Native UX & Tailored Design (Pure 3-Plane Depth Runner)
+- **Keep Immediate Skyline Overlay:** Keep `#overlay-start` floating right over the live scrolling 3-layer parallax world ("Press any key or tap to start") and instant retry—**no** mode bar or menu cards.
+- **Fair Choreographed Wave Spawner:** Replace independent random timers with a pattern-aware **Sector Director** that guarantees at least one reachable lane/jump route across `BG` / `MID` / `FG` at all times, weaving breadcrumb trails of **Sync Shards** that teach players satisfying mid-air plane-switches (`Jump` → `Switch Layer` mid-arc!).
+- **True Depth-of-Field Visuals & Controls:**
+  - Differentiate the 3 planes unmistakably on a HiDPI canvas: distant atmospheric cyan-violet skyline (`BG`), crisp mid-scale neon track (`MID`), and bold foreground silhouettes with subtle foreground parallax pillars (`FG`), plus a ghost afterimage ribbon zooming between planes on `W/S` or `↑/↓`.
+  - Add clean, thumb-friendly mobile touch buttons (`▲ Deeper`, `Jump`, `▼ Closer`) alongside swipe/tap and keyboard play.
 
-#### Gameplay & Mechanics Upgrades
-- **Fair Cross-Layer Spawner:** Generate coordinated wave patterns across the 3 parallax layers so an obstacle closing Lane A/B always leaves at least one reachable safe path given jump & layer-switch cooldowns.
-- Fixed `FRAME_DT = 1/60` physics for jump gravity, lane-shift tweening, and speed ramp.
-- Add clear mobile control bar (`Layer Up`, `Layer Down`, `Jump/Dash`) alongside `W/S`, `↑/↓`, `Space` keyboard play, plus collectible *Phase Orbs* for temporary invulnerability / score boosts.
-
-#### Audio & FX
-- Depth-filtered jump thumps, harmonic Z-axis phase-shift whooshes (different pitch per depth plane: Front/Mid/Back), collectible chimes, collision glitch burst.
-
-#### Persistence Keys
-- `arcade.parallax-runner.high-score` (guarded `try...catch`)
-- `arcade.parallax-runner.daily` (date-keyed seeded best)
-- `arcade.parallax-runner.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Signature **Z-Depth Filter Effect**—shifting to `BG` applies a warm, atmospheric reverb/low-pass synth tone; `MID` plays crisp balanced pulse; `FG` brings punchy bright high-hats/presence, plus pitch-shifted plane-zip whooshes and shard chimes!
+- **Storage:** `arcade.parallax-runner.high-score` (wrapped in `try...catch`), `arcade.parallax-runner.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix cross-layer coordinated `spawner.js`, convert physics to fixed `FRAME_DT = 1/60`, and wrap `localStorage` in `try...catch`.
-- [ ] **Session 2:** Add HiDPI `renderer.js`, visible mobile controls (`Layer +/-`, `Jump`), Daily Seeded Run mode, and `audio.js`.
+- [ ] **Session 1:** Build fair cross-layer wave spawner + Sync Shards, convert jump/scroll physics to fixed `1/60` timestep, guard `localStorage`, and add responsive mobile touch controls.
+- [ ] **Session 2:** Upgrade HiDPI depth-of-field renderer & plane-shift zoom trails, add Z-depth-filtered `audio.js` + mute button, and create custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 9. Pixel Maze (`arcade/pixel-maze/`) — **Tier 2**
 
 #### Current State & Verified Issues
-- **Performance Waste (`game.js` L140–218):** `draw()` clears and re-renders *every wall segment* and applies `ctx.shadowBlur` on every single `requestAnimationFrame` frame even though the maze topology is 100% static after generation.
-- **Zero In-Game HUD:** Time elapsed, step count, and par/efficiency are hidden during gameplay until the completion panel appears.
-- **Tedious Touch Controls (`L306–327`):** `touchend` moves only **1 single cell per swipe**—fatiguing on `25×25` and `40×40` mazes compared to corridor auto-gliding or continuous swipe/D-pad hold.
-- Minimal depth: Kruskal generator + simple Fog-of-War, zero hazards, keys/doors, pickups, or time targets.
+- **60fps Render Bottleneck (`game.js` L140–218):** Redraws every static maze wall with `ctx.shadowBlur` on every animation frame, bogging down larger (`30×30`–`40×40`) levels.
+- **Blind Gameplay & Fatiguing Touch Controls:** Zero live HUD (level, timer, and steps are invisible while playing), and touch swipes only move **1 single cell per swipe**—requiring dozens of repetitive swipes down a single straight hallway on Level 10+.
 
-#### Target Architecture & Modes
-- Split into `maze.js` (Kruskal + optional Braided/Portal loops + Key/Gate generator), `audio.js`, `renderer.js` (offscreen static maze cache canvas + lightweight per-frame player/fog/FX overlay), `game.js`.
-- Add `mode-bar`: **Classic Fog**, **Time Attack (Par Countdown)**, and **Key-Hunter (Multi-Gate)**.
+#### Native UX & Tailored Design (Progressive Labyrinth Descent)
+- **Keep Level-Climb Identity:** Preserve its clean level-by-level progression (`Level 1` `8×8` upward with `#screen-start` and `#screen-complete` overlays)—do **not** replace it with a multi-mode menu. Add a compact live `#hud` bar above the canvas (`Level`, `Steps`, `Time`, `Sonar`).
+- **Effortless Exploration & Navigation:**
+  - **Offscreen Static Wall Cache:** Render the static neon maze walls + glow onto an offscreen HiDPI canvas once per level/resize and composite in `O(1)` per frame.
+  - **Smart Corridor Glide & Smooth Key-Hold:** Swiping or tapping a direction glides smoothly down straight passages/corners and stops automatically at multi-way junctions (while holding Arrow/WASD steps continuously with silky sub-cell tweening), leaving a faint glowing Ariadne breadcrumb trail along visited paths so dead-ends are easy to read.
+  - **Make Deeper Levels Exciting:** Introduce **Sonar Pulse (`Space` / HUD button)** that sends a gorgeous expanding cyan ring temporarily illuminating fogged walls around you, plus **Data Keycards & Locked Laser Gates** and **Linked Warp Vents** starting from Level 4+ so larger mazes have real landmarks and discovery moments!
 
-#### Gameplay & Mechanics Upgrades
-- **Offscreen Maze Layer Caching:** Pre-render static neon walls (including glow) onto an offscreen HiDPI canvas once per level/resize; composite in O(1) each frame so even `40×40` runs locked at 60/120fps.
-- **Live HUD:** Display active timer, steps, keys collected, and current par target continuously in the header/HUD bar.
-- **Corridor Glide / Continuous Hold:** Holding an arrow key / D-pad repeats smoothly after a brief initial delay, and optional Junction Glide lets swipe controls zip smoothly along straight corridors until hitting a branch or dead-end.
-
-#### Audio & FX
-- Soft crisp micro-step ticks, sonar pulse ping (`R` or tap to briefly reveal wall echoes on a cooldown in Fog mode), key-pickup bell, exit portal chime.
-
-#### Persistence Keys
-- `arcade.pixel-maze.records` (best time, stars, fastest clears per grid size & mode)
-- `arcade.pixel-maze.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Soft crystalline footstep ticks, resonant submarine-like Sonar Ping echo, laser-gate power-down hum when grabbing a keycard, harmonic portal chord on exit.
+- **Storage:** `arcade.pixel-maze.highest-level` (preserving existing key), `arcade.pixel-maze.best-stats`, `arcade.pixel-maze.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Implement offscreen HiDPI static maze caching, live timer/step/par HUD, and smooth continuous key-hold + junction-glide touch movement.
-- [ ] **Session 2:** Add Sonar Ping ability, Key-Hunter locked gates, Time Attack mode, `audio.js`, and guarded `localStorage` best times.
+- [ ] **Session 1:** Implement offscreen HiDPI wall caching, live HUD (`Level`, `Steps`, `Time`, `Sonar`), breadcrumb path trail, and smooth key-hold + junction-gliding touch movement.
+- [ ] **Session 2:** Add Sonar Pulse wave mechanic, Keycard Laser Gates & Warp Vents on deeper levels, atmospheric `audio.js` + mute button, and custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 10. Rogue Signal (`arcade/rogue-signal/`) — **Tier 3**
 
 #### Current State & Verified Issues
-- Already features one of the strongest architectures outside `gravity-wars` (`RSData`/`RSEngine`/`RSRender`/`RSGame` across `index.html`, `engine.js`, `game.js`), crisp tactical deckbuilder UX, and multi-enemy combat.
-- **Critical Card Bug in `engine.js` `playCard()` (`L277–302`):**
-  - Calls `resolveCardEffect(card, targetEnemyUid)` at `L289` **before** splicing the played card out of `state.hand` at `L292` (`state.hand.splice(cardIdx, 1); state.discardPile.push(card);`).
-  - When playing `Power Cycle` (`discardHand: true, draw: 4`), `resolveCardEffect` clears `state.hand` (moving `Power Cycle` into discard) and draws 4 fresh cards—and then `L292` deletes whichever newly drawn card happens to sit at `cardIdx` and pushes a *duplicate* `Power Cycle` to `discardPile`!
-- **Zero `localStorage` Persistence:** Refreshing mid-run wipes everything; no career victory/run history or unlocked telemetry stats exist.
-- **Missing Deck/Pile Inspection:** Players cannot click Draw Pile, Discard Pile, or Exhausted/Deck counters to inspect remaining cards—vital tactical info in any deckbuilder.
+- **Hand-Splice Bug (`engine.js` `playCard()` L277–302):** Calls `resolveCardEffect(card, targetEnemyUid)` at `L289` *before* splicing `cardIdx` out of `state.hand` at `L292`. Playing `Power Cycle` (`discardHand: true, draw: 4`) discards the whole hand, draws 4 new cards, and then `L292` deletes one of the newly drawn cards at `cardIdx` and pushes a duplicate `Power Cycle` into `discardPile`!
+- **Missing Deckbuilder Essentials:** Clicking `#draw-pile-info`, `#discard-pile-info`, or `#hud-deck` does nothing (players cannot inspect remaining/discarded cards), and refreshing the tab wipes the entire run (`zero localStorage`).
 
-#### Target Architecture & Upgrades
-- Fix `playCard()` ordering immediately: remove/move `card` out of `state.hand` into a transient resolving slot (pushing to `discardPile` / `exhaustPile` right after resolution or marking by `uid`), eliminating index-based `splice` hazards for any hand-manipulating card.
-- Add interactive **Draw / Discard / Full Deck Modal Viewer** (shuffled display for Draw Pile so draw order isn't spoiled).
-- Add mid-run **Auto-Save (`resume run`)** + **Career Run History & Ascension Tiers** using `arcade.rogue-signal.*`.
-- Add procedural `audio.js`: synth card draw flick, energy charge hum, laser/EMP strike SFX, enemy intent warning chime, relic pickup chime, node clear fanfare.
+#### Native UX & Tailored Design (Deep-Space Probe Console)
+- **Preserve Existing Multi-Screen Architecture:** Keep `RSData` / `RSEngine` / `RSRender` / `RSGame` and the existing `#screen-title` (radio dish art) → `#screen-map` → `#screen-combat` / shop / rest / event screens intact! Do **not** add any external mode bar.
+- **Tactical Deckbuilder QoL & Combat Juice:**
+  - Fix `playCard()` by removing the played card from `state.hand` by `uid` *before* resolving effects, then routing it cleanly to `discardPile` (or exhaust) afterward.
+  - Make `#draw-pile-info` (shown shuffled), `#discard-pile-info`, and `#hud-deck` clickable to open a clean **Signal Deck Inspector modal**, and add plain-English hover/tap tooltips on enemy intents and status icons.
+  - Add **Mid-Run Auto-Save** (`arcade.rogue-signal.run-save`) so `#screen-title` shows **"Resume Transmission (Sector X)"** alongside **"New Transmission"**, plus career run stats (`wins`, `best sector`, `signal mastery`).
+  - Add tactile card UX: smooth card hover lift + `1–9` number-key shortcuts to play cards from hand (`E` to End Turn), directional radio/laser/EMP pulse animations between the probe bar and targeted enemies, and floating damage/shield popups.
 
-#### Persistence Keys
-- `arcade.rogue-signal.run-save` (auto-saved current floor/HP/deck/relics)
-- `arcade.rogue-signal.career` (wins, best floor, highest Ascension unlocked)
-- `arcade.rogue-signal.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Authentic deep-space probe aesthetic—subtle analog telemetry clicks on card hover/draw, crisp radio-burst / laser / shield-hum synthesis per card type, warning radar ping on heavy enemy intent, warm harmonic chord on sector clear.
+- **Storage:** `arcade.rogue-signal.run-save`, `arcade.rogue-signal.career`, `arcade.rogue-signal.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix `playCard()` `Power Cycle` / index-splice bug cleanly; add Draw/Discard/Deck modal viewer and guarded mid-run auto-save + Ascension unlocking.
-- [ ] **Session 2:** Build procedural `audio.js`, card-impact screen shake / floating damage polish, and mute toggle.
+- [ ] **Session 1:** Fix `playCard()` `Power Cycle` hand-splice bug, add clickable Draw/Discard/Deck inspector modal, `1–9`/`E` keyboard shortcuts, and guarded mid-run auto-save + Resume on `#screen-title`.
+- [ ] **Session 2:** Add combat signal/beam VFX & floating damage numbers, deep-space radio `audio.js` + header mute button, and custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 11. Tower Surge (`arcade/tower-surge/`) — **Tier 3**
 
 #### Current State & Verified Issues
-- Modular `TS` namespace (`renderer.js` 307L, `game.js` 403L) with save-game resume, tower upgrade/sell inspectors, and particle projectiles.
-- **UX Dead-End (`game.js` L60–62):** When an existing save is detected, `#btn-start` switches to `"Resume Campaign"`, leaving **no `"New Game"` button** without clearing `localStorage` manually or dying first.
-- Single hardcoded `PATH_WAYPOINTS` map, fixed canvas size (no HiDPI scaling), only 3 tower types (`pulse`, `spark`, `nova`), no `1x / 2x` speed toggle, no tower targeting priority (`First`, `Strong`, `Close`), and unguarded `localStorage.getItem` at `L22`.
-- Zero Web Audio.
+- **Save Lockout UX (`game.js` L60–62):** When `arcade.tower-surge.save` exists, `#btn-start` is renamed `"Resume Campaign"` with **no `"New Game"` button** anywhere until you intentionally lose.
+- Single hardcoded `PATH_WAYPOINTS` map, fixed non-HiDPI canvas, unguarded `localStorage.getItem` (`L22`), only 3 towers (`Pulse`, `Spark`, `Nova`), no `1×/2×` wave speed toggle, and no tower targeting priority.
 
-#### Target Architecture & Upgrades
-- Add explicit **`New Game`** alongside **`Resume Campaign`** (plus confirmation if overwriting active wave > 1) and wrap `localStorage` in `try...catch`.
-- Add **`1x / 2x` Wave Speed Toggle**, **Tower Targeting Priority** (`First`, `Strong`, `Closest`), and **4th Control/Debuff Tower** (e.g., *Cryo/Stasis Slow Node*) + **2 additional Map Layouts** selectable at campaign start.
-- Scale `renderer.js` cleanly for HiDPI displays.
-- Add procedural `audio.js`: distinct fire SFX per tower (pulse zap, arc crackle, nova thump, cryo hum), enemy pop ticks, tower place/upgrade chimes, wave start horn.
+#### Native UX & Tailored Design (Tactical Command Deck)
+- **Preserve Existing Tactical Layout:** Keep `#hud`, `#game-canvas`, `#tower-bar`, `#tower-info` inspector, and `#overlay-start` (`TS` namespace)—no Gravity Wars mode bar!
+- **Natural Tower Defense Upgrades Inside Existing Panels:**
+  - In `#overlay-start`, show **Resume Wave X** when a save exists *plus* a clean **New Operation** section with **3 selectable Sector Maps** (*Serpentine Core*, *Dual Switchback*, *Spiral Conduit*—previewed as mini neon path thumbnails).
+  - Right inside `#tower-bar`, add a **4th Cryo Stasis Tower (`hotkey 4`)** (slows glitch enemies in an aura, creating real synergy with `Nova` AoE and `Spark` rapid-fire) and a compact **`1× / 2×` Speed** button + **Auto-Send** toggle next to `Send Wave`.
+  - Right inside `#tower-info` (when clicking any placed tower), add compact **Target Priority pills (`First` · `Strong` · `Close`)** and total damage dealt readout.
+  - Scale `renderer.js` to HiDPI and show a subtle next-wave enemy archetype preview chip (`Fast`, `Armored`, `Boss`) on the `Send Wave` button.
 
-#### Persistence Keys
-- `arcade.tower-surge.save` (guarded JSON state)
-- `arcade.tower-surge.best` (best wave/score per map)
-- `arcade.tower-surge.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Distinct synthesized turret signatures (crisp cyan Pulse bolt, electric Spark crackle, deep Nova shock-thump, crystalline Cryo chime), placement/upgrade servo click, wave-incoming synth horn.
+- **Storage:** `arcade.tower-surge.save` (wrapped in `try...catch`), `arcade.tower-surge.best-scores` (per map), `arcade.tower-surge.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix `"New Game"` vs `"Resume"` flow, guard `localStorage`, add HiDPI canvas scaling, `1x/2x` speed toggle, and tower targeting priorities.
-- [ ] **Session 2:** Add Stasis Slow Tower + 2 selectable maps + procedural `audio.js` & mute toggle.
+- [ ] **Session 1:** Fix Resume vs New Game flow with 3 selectable Sector Maps in `#overlay-start`, guard `localStorage`, upgrade `renderer.js` to HiDPI, and add `1×/2×` speed + `#tower-info` Targeting Priority (`First/Strong/Close`).
+- [ ] **Session 2:** Add 4th Cryo Stasis Tower (`4`), next-wave enemy preview, procedural turret `audio.js` + header mute button, and custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 12. Starfield Survivor (`arcade/starfield-survivor/`) — **Tier 3**
 
 #### Current State & Verified Issues
-- Clean OOP split (`Entity` / `Renderer` / `Game`), dynamic starfield, enemy archetypes, XP gems, and wave scaling.
-- **Viewport-Dependent Gameplay (`game.js` L84–89):** `resizeCanvas()` sets logical `canvas.width = container.clientWidth` and `canvas.height = container.clientHeight`. Playing on a narrow phone or huge 4K monitor changes arena size, spawn distances, and difficulty drastically instead of maintaining a fixed logical `WORLD` scaled via HiDPI.
-- **Awkward Keyboard Steering (`game.js` L199–205):** Keyboard input overwrites `mouseX = player.x ± kSpeed` per frame while mouse inertia fights it rather than cleanly switching between velocity-vector keyboard control and pointer-follow mode.
-- Purely passive dodging (no active graze-charged Burst/EMP skill); unguarded `localStorage.getItem` (`L17`); zero Web Audio.
+- **Viewport-Size Difficulty Exploit (`game.js` L84–89):** `resizeCanvas()` sets logical arena dimensions directly to `container.clientWidth × clientHeight`, making phone screens cramped and large monitors trivially spacious.
+- **Input Conflict (`game.js` L199–205):** `WASD`/Arrow keys nudge `mouseX` while pointer lerp pulls against it.
+- Purely passive dodging (graze count is tracked on Game Over `#go-graze`, yet grazing grants zero active ability in-game!), unguarded `localStorage` (`L17`), and zero audio.
 
-#### Target Architecture & Upgrades
-- Adopt Gravity Wars' fixed logical arena (`WORLD`, e.g., `900×650` or aspect-fitted viewport camera centered smoothly around a bounded arena) + HiDPI `devicePixelRatio` rendering so balance is identical across devices.
-- Cleanly separate input modes: direct velocity vector for `WASD`/Arrows vs smooth follow target for active pointer/touch (no fighting `mouseX` state).
-- Add **Graze-Charged Overdrive Burst (`Space` / double-tap / button):** close misses fill a charge bar allowing players to trigger a shockwave clear or brief warp-dash.
-- Guard `arcade.starfield-survivor.*` reads/writes with `try...catch`.
-- Add procedural `audio.js`: XP gem ascending pickups, graze sparks, weapon auto-fire/pulse bursts, Overdrive shockwave, boss alert siren.
+#### Native UX & Tailored Design (Pure Bullet-Hell Survival Arena)
+- **Preserve Instant Launch Flow:** Keep `#screen-title` ("Launch") → full-bleed canvas HUD → `#screen-gameover` ("Try Again")—zero external mode bars or menus.
+- **Turn Near-Misses Into Active Gameplay:**
+  - Standardize on a fixed logical arena (`900×650`) scaled cleanly via `devicePixelRatio` HiDPI so survival difficulty is 100% fair on every screen.
+  - Separate `WASD`/Arrow velocity steering cleanly from pointer/touch follow (switching seamlessly based on whichever input moved last).
+  - **Graze-Charged Phase Dash / EMP Shockwave (`Space` / Shift / double-tap / touch button):** Grazing close to cosmic debris arcs electricity into your ship's **Surge Ring**; once charged, triggering Phase Dash makes the ship briefly invulnerable in a streak of afterimages and vaporizes nearby projectiles for bonus points!
+  - Add readable threat telegraphs on the canvas perimeter (red lock-on vector lines before high-speed comet lances, pulsing gravity mines) so deaths always feel fair.
 
-#### Persistence Keys
-- `arcade.starfield-survivor.high-score` / `arcade.starfield-survivor.stats`
-- `arcade.starfield-survivor.muted`
+#### Audio, Visual Polish & Persistence
+- **Audio (`audio.js`):** Electric crackle spark on every Near-Miss Graze (escalating pitch on rapid grazes!), bass-drop Phase Dash shockwave, pickup shimmer, hull-breach power-down.
+- **Storage:** `arcade.starfield-survivor.high-score` (guarded `try...catch`), `arcade.starfield-survivor.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix HiDPI logical `WORLD` scaling, decouple keyboard/pointer steering cleanly, wrap `localStorage` in `try...catch`, and add Graze Overdrive active burst.
-- [ ] **Session 2:** Build procedural `audio.js`, add boss-wave alert telegraphing & mute toggle.
+- [ ] **Session 1:** Standardize fixed logical arena + HiDPI scaling, decouple keyboard vs pointer steering, guard `localStorage`, and add Graze-Charged Phase Dash / EMP + perimeter threat telegraphs.
+- [ ] **Session 2:** Build procedural `audio.js` (graze sparks, thruster hum, EMP boom) + header mute button, ship afterimage/thruster VFX polish, and custom `240×160` SVG card thumbnail.
 
 ---
 
 ### 13. Glyph Decoder (`arcade/glyph-decoder/`) — **Tier 3**
 
 #### Current State & Verified Issues
-- Crisp memory-matrix presentation and smooth streak progression.
-- **Punishing Single-Mistake Ending (`handleWrong` L352–358):** One mis-click ends the entire run immediately *without* revealing which glyph sequence was expected, denying players visual closure or learning feedback.
-- Uses `setInterval` (`L263–270`, 100ms increments) for countdown timing instead of `requestAnimationFrame` timestamp delta (`performance.now()`).
-- Zero keyboard shortcuts (`1–9` mapped to the 3×3 glyph pad, `Backspace` to undo, `Space` to replay flash hint), single Endless mode only, and zero Web Audio (which directly reinforces memory sequences!).
+- **Harsh Instant-Fail & Zero Feedback (`game.js` L352–358):** A single wrong glyph immediately ends the entire run without ever showing which glyph in `INTERCEPTED SIGNAL` you missed.
+- Uses `100ms` `setInterval` for the countdown bar (`L263–270`), lacks keyboard shortcuts (`1–9`, `Backspace`, `Enter`), and is completely silent despite being a sequence-memory puzzle.
 
-#### Target Architecture & Upgrades
-- **Audio-Visual Synesthesia:** Assign every glyph slot (`1–9`) a distinct pentatonic/synth tone in `audio.js` so players memorize *melodies + patterns* simultaneously (massive upgrade for memory games).
-- **Signal Integrity (3 Lives / Shields) & Failure Reveal:** Give 3 Signal Integrity bars in Standard mode (while offering a strict **1-Life Sudden Death** mode via `mode-bar` alongside **Classic 3-Life** and **Time Blitz**). On wrong tap or game over, highlight expected glyphs vs tapped glyphs clearly for 1.5s before finalizing.
-- Replace `setInterval` with `performance.now()` rAF timing; add `1–9` numpad/number-key shortcuts & `Z`/`Backspace` undo (where valid) + `:focus-visible` outlines.
+#### Native UX & Tailored Design (Synesthetic Alien Signal Console)
+- **Keep Existing Cryptographic Console:** Keep `#hud` + `#screen-title` → `#screen-game` (`INTERCEPTED SIGNAL`, `YOUR DECODE`, `GLYPH LIBRARY`) → `#screen-gameover` exactly as its cohesive interface—do **not** bolt on a mode switcher!
+- **Musical Alien Synesthesia & Fair Signal Integrity:**
+  - **Harmonic Glyph Palette (`audio.js`):** Assign each glyph in the active palette a resonant crystalline pentatonic/lydian synth tone. During the memorize reveal, sweep across the pattern playing its melodic motif; when the player clicks/keys glyphs into `YOUR DECODE`, play each glyph's tone back! Sound turns pattern decoding from dry memorization into tactile music.
+  - **Signal Integrity (3 Shield Bars) & Diagnostic Reveal:** Display 3 compact `SIGNAL INTEGRITY` bars in the console header. Submitting a mismatch loses 1 bar, highlights the wrong slot(s) vs the true expected glyph(s) for `1.2s` so the player gets clear visual closure, and lets the transmission continue until all 3 bars are lost. Every 5-streak restores 1 lost Integrity bar (or grants a **Re-Ping Flash** button that briefly pulses hidden slots!).
+  - Replace `setInterval` with smooth `requestAnimationFrame` delta timing, and add crisp **keyboard badges (`1`–`9`)** on `#palette-glyphs` + `Backspace` (undo last slot), `Escape` (clear), and `Enter` / `Space` (submit).
 
-#### Persistence Keys
-- `arcade.glyph-decoder.best` (best score & max sequence length per mode)
-- `arcade.glyph-decoder.muted`
+#### Persistence
+- `arcade.glyph-decoder.best-score` (preserving existing key), `arcade.glyph-decoder.best-streak`, `arcade.glyph-decoder.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Replace `setInterval` with rAF timestamp delta, add 3-Life Signal Integrity + expected-pattern reveal overlay, and wire `1–9` keyboard shortcuts.
-- [ ] **Session 2:** Add pitched 9-tone Web Audio `audio.js` synchronized to sequence flash + player taps + mode selector (`Classic` / `Sudden Death` / `Time Blitz`).
+- [ ] **Session 1:** Replace `setInterval` with smooth `rAF` timer, add 3-bar Signal Integrity + mismatch diagnostic reveal + 5-streak Signal Re-Ping/recovery, and wire `1–9` / `Backspace` / `Enter` keyboard play.
+- [ ] **Session 2:** Build harmonic glyph-motif `audio.js` + header mute button, polish hologram scanline/decode animations, and upgrade `arcade/index.html` card thumbnail to custom `240×160` SVG.
 
 ---
 
 ### 14. Asteroid Miner (`arcade/asteroid-miner/`) — **Tier 3**
 
 #### Current State & Verified Issues
-- Clean incremental economy, upgrade tiers, floating click numbers, and auto-miner passive ticks.
-- **Duplicate Input Binding (`game.js` L463–464):** Attaches separate `click` and `touchstart` handlers on `$asteroid`; standardizing on `pointerdown` with `touch-action: manipulation` gives crisp multi-touch/mouse parity without synthetic click workarounds.
-- No offline idle earnings calculation on return, no **Prestige / Sector Jump** loop (`Warp Core Reset` for permanent multiplier), no **Reset Save** option, and minimal active gameplay beyond clicking (no periodic passing *Golden Comets* or *Overheat Mining Combo* meter).
-- Zero Web Audio.
+- **Duplicate Event Binding (`game.js` L463–464):** Attaches both `click` and `touchstart` on `#asteroid` instead of unified `pointerdown`.
+- Missing core idle-clicker pillars: zero **Offline Progress** calculation when returning later, zero **Prestige / Sector Jump** mechanic once upgrades plateau, zero **Reset Save** option, minimal active-play spice, and zero audio.
 
-#### Target Architecture & Upgrades
-- Replace dual `click`/`touchstart` on `$asteroid` with unified `pointerdown` + CSS `touch-action: manipulation`.
-- **Active Engagement Layer:** Add a *Drill Resonance / Heat Combo Bar* (rhythmic clicks build multiplier up to `3x`) and periodic **Drifting Gold/Plasma Comets** across the backdrop canvas that reward burst clicks/resources.
-- **Meta-Progression & QoL:** Compute guarded **Offline Mining Progress** (capped cleanly, e.g., 4–8 hours with a "Welcome Back" summary toast), add **Sector Jump (Prestige)** resetting credits/rigs for permanent Quantum Core multipliers, and include an accessible **Reset Save** confirmation button.
-- **Procedural Audio + Asteroid Canvas:** Subtle tactile pickaxe/laser crunch pitched to combo level, golden comet radar ping, upgrade purchase synth confirm, milestone jingle.
+#### Native UX & Tailored Design (Zero-Menu Space Mining Rig)
+- **Keep Zero-Menu Instant Dashboard:** Drop straight into `#game-container` with the spinning `#asteroid` and `#upgrades-panel`—**never** add a title screen or mode bar! Add subtle utility controls (`🔊`, `⚙ Reset`) in `.arcade-header` and reveal a glowing **Warp to New Asteroid Belt (Prestige)** panel inside the dashboard once Depth/Credits reach threshold.
+- **Satisfying Active + Idle Loop:**
+  - Unify asteroid tapping on `pointerdown` (`touch-action: manipulation`) with directional mineral particles flying from the tap point into `#hud-credits` and evolving asteroid visual tiers (Rocky → Crystalline Cyan → Molten Core → Quantum Singularity) as Depth increases.
+  - **Laser Resonance Heat Bar:** Rapid clicking builds beam resonance (`×1.5` → `×2` → `×3 OVERDRIVE`) with glowing molten cracks across `#asteroid-body`!
+  - **Drifting Golden/Plasma Comets:** Periodically drift a rare glowing anomaly across `#starfield-canvas`; clicking it before it exits triggers a mineral shower or `15s` `×5` frenzy.
+  - **Offline Earnings & Sector Jump Prestige:** Guard all `arcade.asteroid-miner.save` I/O in `try...catch`, award capped offline CPS on page load via a clean `#toast-area` summary, and allow **Sector Jump** resetting rigs/credits in exchange for permanent ** Exo-Crystal (+% global yield)** multipliers.
 
-#### Persistence Keys
-- `arcade.asteroid-miner.save` (credits, upgrades, lastTimestamp, prestigeCores, totalMined)
-- `arcade.asteroid-miner.muted`
+#### Audio & Persistence
+- **Audio (`audio.js`):** Tactile geological pick/laser crunch with subtle random pitch variation (so rapid clicking never fatigues the ear!), rising crystalline chime on Overdrive resonance, radar ping when a rare comet enters `#starfield-canvas`, mechanical servo chime on upgrade purchase.
+- **Storage:** `arcade.asteroid-miner.save` (preserving existing key structure + `lastSavedAt`, `prestigeCrystals`), `arcade.asteroid-miner.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Switch to unified `pointerdown`, add Welcome-Back offline progress calculation, Reset Save option, and Sector Jump prestige loop.
-- [ ] **Session 2:** Add Drill Resonance combo bar, passing Golden Comets, and procedural `audio.js` with mute toggle.
+- [ ] **Session 1:** Unify `pointerdown` multi-tap input, add Laser Resonance combo bar, evolving asteroid visual tiers, Welcome-Back offline earnings toast, Reset Save confirmation, and Sector Jump prestige loop.
+- [ ] **Session 2:** Add clickable drifting comets on `#starfield-canvas` (HiDPI), non-fatiguing geological/laser `audio.js` + header mute toggle, and custom `240×160` SVG card thumbnail.
 
 ---
 
-## 4. Suite-Wide Shared Upgrades
+## 5. Suite-Wide Shared Notes & Reusable Session Prompt
 
-Beyond individual game upgrades, two small suite-level improvements will keep future arcade games aligned with `gravity-wars` by default:
+### Starter Template & Landing Cards
+1. **Starter Template (`.templates/arcade-game/`):** Keep the starter template minimal and genre-neutral—only include low-level utilities (`Store` `try...catch` JSON wrapper, HiDPI canvas helper, optional gesture-safe `AudioContext` + header mute button), **without** prescribing `.mode-bar` or multi-card menus.
+2. **Landing Card Thumbnails (`arcade/index.html`):** Whenever a game finishes its final session, replace its placeholder emoji/CSS thumbnail with a custom `<svg viewBox="0 0 240 160">` illustration tailored to that game's visual identity.
 
-1. **Upgrade the Arcade Starter Template (`.templates/arcade-game/`)**
-   - Include a lightweight optional `audio.js` starter (with `AudioContext` unlock-on-gesture, mute flag under `arcade.<game-name>.muted`, and helper synth tones) plus a header **Mute button**.
-   - Provide a standard **`Store` helper** (`try...catch` `get`/`set` JSON wrapper) and a **`FRAME_DT = 1 / 60` fixed-timestep + HiDPI resize helper** in the template `game.js`.
-   - Include commented starter markup for the `.mode-bar` selector pattern.
-   - *(Note: Respect project isolation—improvements live in `.templates/arcade-game/` for new/upgraded games, not as shared JS imports across sibling game folders.)*
+### Reusable Prompt for Future Upgrade Sessions
+Paste this into a fresh conversation to tackle the next game (or specify a game folder):
 
-2. **Modernize Landing Card Thumbnails (`arcade/index.html` & `arcade/landing.css`)**
-   - Currently, 14 cards in `arcade/index.html` rely on flat CSS shapes or emojis while `gravity-wars` uses a bespoke inline `<svg class="gw-thumb-svg" viewBox="0 0 240 160">` scene with glows, gradients, and motion arcs.
-   - As each game completes its upgrade sessions, replace its landing card thumbnail with a bespoke `240×160` inline SVG scene matching its upgraded visual identity (e.g., glowing warp portals for `warp-chess`, entangled quantum beams for `quantum-checkers`, split prism ball + laser barrier for `cyber-pong`).
+```text
+Read @_ideas/arcade-quality-roadmap.md. Pick the next game with unchecked `- [ ]` sessions (or the game I specify) and inspect its existing files first.
+
+IMPORTANT — Tailor to THIS game's genre and existing UI:
+- Do NOT copy Gravity Wars' `<section class="menu">` cards or `.mode-bar` toolbar.
+- Do NOT invent filler modes. Keep and elevate the game's own natural UX flow (e.g. instant translucent canvas overlay for arcade action, board-first UI for tabletop, console/dashboard screens for strategy/puzzle/idle) as specified in its section of `_ideas/arcade-quality-roadmap.md`.
+- Put the audio mute toggle (`M` shortcut + button) cleanly in `.arcade-header` or the game's existing control bar.
+
+Scope & Verification:
+1. Execute all remaining sessions if the game has 1–2 sessions left (or Sessions 1 & 2 if it has 3).
+2. When completing the game's FINAL session, upgrade its card thumbnail in `arcade/index.html` (and `arcade/landing.css` if needed) to a bespoke `<svg viewBox="0 0 240 160">` scene capturing THIS game's unique look.
+3. Mark completed `- [x]` checkboxes in `_ideas/arcade-quality-roadmap.md`.
+4. Run `node --check` on all JS files in that game's folder, verify all referenced DOM IDs exist in its `index.html`, and run `python scripts/check.py`.
+```
