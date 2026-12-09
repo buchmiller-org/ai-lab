@@ -53,6 +53,8 @@ def check_domain_root_absolute_paths(repo_root: Path) -> list[str]:
     # Pattern to match href="/..." or src="/..." or url(/...)
     attr_pattern = re.compile(r'(href|src)\s*=\s*["\'](/[^"\']*)["\']', re.IGNORECASE)
     css_url_pattern = re.compile(r'url\(\s*["\']?(/[^"\'\)]+)["\']?\s*\)', re.IGNORECASE)
+    standalone_base_path_pattern = re.compile(r'^/[a-z0-9][a-z0-9-]*/$')
+    reserved_in_repo_slugs = {'arcade', 'sandbox', 'tools', 'scripts', 'ai-lab'}
 
     for path in repo_root.rglob('*'):
         if any(part in IGNORED_DIRS for part in path.parts):
@@ -67,15 +69,24 @@ def check_domain_root_absolute_paths(repo_root: Path) -> list[str]:
             continue
 
         rel_path = path.relative_to(repo_root)
+        scan_content = (
+            re.sub(r'<!--.*?-->', '', content, flags=re.DOTALL)
+            if path.suffix == '.html'
+            else content
+        )
 
-        for match in attr_pattern.finditer(content):
+        for match in attr_pattern.finditer(scan_content):
             attr_name, val = match.groups()
-            # Exception: Root index.html links back to organization home (e.g. buchmiller-org.github.io/)
-            if rel_path == Path('index.html') and val == '/':
-                continue
+            if rel_path == Path('index.html') and attr_name.lower() == 'href':
+                # Exception: Root index.html links back to organization home (e.g. buchmiller-org.github.io/)
+                if val == '/':
+                    continue
+                # Exception: Root index.html links to sibling standalone projects at separate base paths
+                if standalone_base_path_pattern.match(val) and val.strip('/') not in reserved_in_repo_slugs:
+                    continue
             errors.append(f"{rel_path}: Domain-root absolute path found in {attr_name}=\"{val}\" (must use relative path)")
 
-        for match in css_url_pattern.finditer(content):
+        for match in css_url_pattern.finditer(scan_content):
             val = match.group(1)
             errors.append(f"{rel_path}: Domain-root absolute path found in url({val})")
 
