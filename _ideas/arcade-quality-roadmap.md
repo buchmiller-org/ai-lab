@@ -68,7 +68,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`neon-snake`](../arcade/neon-snake/index.html) | Rhythm Neon Snake | 2-step turn buffer, sub-tick HiDPI interpolation, speed-locked synth beat, combos | ✅ Complete |
 | **Tier 1** | [`quantum-checkers`](../arcade/quantum-checkers/index.html) | Tabletop Board Strategy (Board-first UI) | Missing promised piece entanglement; multi-jump piece-switch bug; inline `onclick`; needs inline 1P AI opponent, quantum tethers & tactile audio | Pending (3 sessions) |
 | **Done** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | Fixed completion crash, row-3 Exit Gate + escape sparks, tactile drag detents/bumps, Undo + keyboard play, 20 BFS-verified levels w/ Grid Pillars & mechanical audio | ✅ Complete |
-| **Tier 2** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Ignores `dt`; unnormalized edge-hit ball speed; no touch drag; missing `.bg-grid`/`.orb`; needs armored/explosive bricks, classic capsules, 10 stages & scale-climbing bounce audio | Pending (2–3 sessions) |
+| **Done** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Fixed `1/60` sub-stepped HiDPI engine, normalized paddle bounce, touch-drag controls, 10 stages (armored/explosive/bumper bricks), 6 power-up capsules, pentatonic `audio.js`, and SVG card art | ✅ Complete |
 | **Tier 2** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Static bars despite card promising *"shifting gravity fields"*; fixed `400×600` non-HiDPI; unscaled frame-rate speed; needs wind shear, gravity cores, graze/dive heat & wind synth | Pending (2 sessions) |
 | **Tier 2** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Uncoordinated per-layer spawning creates impossible 3-lane walls; frame-rate dependent; unguarded `localStorage`; needs fair wave director, depth-of-field visuals, touch buttons & plane-filtered audio | Pending (2 sessions) |
 | **Tier 2** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Progressive Labyrinth Climb (In-canvas screens) | Redraws all static walls + `shadowBlur` every frame; no live HUD; 1-cell-per-swipe touch tedium; needs offscreen wall cache, corridor glide, sonar ping, key-gates & cavern audio | Pending (2 sessions) |
@@ -177,8 +177,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.bit-breaker.best-score` (preserving existing key safely in `try...catch`), `arcade.bit-breaker.highest-stage`, `arcade.bit-breaker.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Restore `.bg-grid`/`.orb`, fix `1/60` sub-stepped physics & normalized paddle reflection, scale canvas to HiDPI, add touch-drag/tap controls, and guard `localStorage`.
-- [ ] **Session 2:** Build 10 stage layouts with Armored/Explosive/Bumper bricks + 6 classic capsules (Laser, Magnet, Fireball, Safety Floor, Wide, Multiball), rising-combo `audio.js`, and custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Restore `.bg-grid`/`.orb`, fix `1/60` sub-stepped physics & normalized paddle reflection, scale canvas to HiDPI, add touch-drag/tap controls, and guard `localStorage`.
+- [x] **Session 2:** Build 10 stage layouts with Armored/Explosive/Bumper bricks + 6 classic capsules (Laser, Magnet, Fireball, Safety Floor, Wide, Multiball), rising-combo `audio.js`, and custom `240×160` SVG card thumbnail.
 
 ---
 
