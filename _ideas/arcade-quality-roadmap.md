@@ -66,7 +66,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`cyber-pong`](../arcade/cyber-pong/index.html) | Cyber Paddle Duel | Sub-stepped `1/60` physics, 5 mid-court anomalies, 3-tier AI, mouse/dual-touch, audio | ✅ Complete |
 | **Done** | [`neon-snake`](../arcade/neon-snake/index.html) | Rhythm Neon Snake | 2-step turn buffer, sub-tick HiDPI interpolation, speed-locked synth beat, combos | ✅ Complete |
 | **Tier 1** | [`quantum-checkers`](../arcade/quantum-checkers/index.html) | Tabletop Board Strategy (Board-first UI) | Missing promised piece entanglement; multi-jump piece-switch bug; inline `onclick`; needs inline 1P AI opponent, quantum tethers & tactile audio | Pending (3 sessions) |
-| **Tier 1** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | **Crash bug:** `loadLevel` calls undefined `showOverlay(overlayGameComplete)` after Level 3; only 3 levels; needs exit gate visual, buttery drag physics, Undo, 18+ BFS-verified levels & slide clacks | Pending (3 sessions) |
+| **Done** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | Fixed completion crash, row-3 Exit Gate + escape sparks, tactile drag detents/bumps, Undo + keyboard play, 20 BFS-verified levels w/ Grid Pillars & mechanical audio | ✅ Complete |
 | **Tier 2** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Ignores `dt`; unnormalized edge-hit ball speed; no touch drag; missing `.bg-grid`/`.orb`; needs armored/explosive bricks, classic capsules, 10 stages & scale-climbing bounce audio | Pending (2–3 sessions) |
 | **Tier 2** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Static bars despite card promising *"shifting gravity fields"*; fixed `400×600` non-HiDPI; unscaled frame-rate speed; needs wind shear, gravity cores, graze/dive heat & wind synth | Pending (2 sessions) |
 | **Tier 2** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Uncoordinated per-layer spawning creates impossible 3-lane walls; frame-rate dependent; unguarded `localStorage`; needs fair wave director, depth-of-field visuals, touch buttons & plane-filtered audio | Pending (2 sessions) |
@@ -150,8 +150,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.grid-lock.progress` (`{ unlocked, scores, stars }` inside `try...catch`), `arcade.grid-lock.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix `loadLevel` completion `ReferenceError` (`#panel-complete`), add visible row-3 Exit Gate + target escape animation, upgrade tactile drag detents/collision bumps, add Undo (`Z`) + keyboard controls, and par/star tracking.
-- [ ] **Session 2:** Author & BFS-verify 20 progressive sliding-block levels (including static Grid Pillars in later stages), add mechanical `audio.js` + mute button, and upgrade `arcade/index.html` card thumbnail to custom `240×160` SVG.
+- [x] **Session 1:** Fix `loadLevel` completion `ReferenceError` (`#panel-complete`), add visible row-3 Exit Gate + target escape animation, upgrade tactile drag detents/collision bumps, add Undo (`Z`) + keyboard controls, and par/star tracking.
+- [x] **Session 2:** Author & BFS-verify 20 progressive sliding-block levels (including static Grid Pillars in later stages), add mechanical `audio.js` + mute button, and upgrade `arcade/index.html` card thumbnail to custom `240×160` SVG.
 
 ---
 

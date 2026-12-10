@@ -224,7 +224,10 @@
 }
 
 .game-card__thumb--grid {
-  background: linear-gradient(160deg, #1f1208 0%, #2a1005 100%);
+  background:
+    radial-gradient(circle at 75% 45%, rgba(251, 146, 60, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 30% 60%, rgba(16, 230, 178, 0.14) 0%, transparent 45%),
+    linear-gradient(160deg, #1b1008 0%, #1a0d12 55%, #090d1a 100%);
 }
 
 .game-card__thumb--asteroid {
@@ -751,39 +754,32 @@
   50% { transform: translateY(-3px); }
 }
 
-/* Grid Lock shapes */
-.thumb-shape--gl-board {
-  width: 90px;
-  height: 90px;
-  border: 1px solid rgba(251, 146, 60, 0.2);
-  background: 
-    linear-gradient(rgba(251, 146, 60, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(251, 146, 60, 0.05) 1px, transparent 1px);
-  background-size: 15px 15px;
-  position: absolute;
-  top: calc(50% - 45px);
-  left: calc(50% - 45px);
+/* Grid Lock SVG Thumbnail */
+.gl-thumb-svg {
+  filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.26));
 }
 
-.thumb-shape--grid-block {
-  position: absolute;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.gl-target-core {
+  filter: drop-shadow(0 0 7px rgba(251, 146, 60, 0.72));
 }
 
-.thumb-shape--grid-target {
-  background: var(--color-accent-orange);
-  box-shadow: 0 0 10px rgba(251, 146, 60, 0.5);
-  border-color: rgba(251, 146, 60, 0.8);
-  animation: pulse 2s ease-in-out infinite;
+.gl-trail-line {
+  animation: glTrailFlow 2s linear infinite;
 }
 
-.thumb-shape--gb-1 { width: 28px; height: 13px; top: calc(50% - 29px); left: calc(50% - 44px); } /* Horiz 2 */
-.thumb-shape--gb-2 { width: 13px; height: 43px; top: calc(50% - 44px); left: calc(50% - 14px); } /* Vert 3 */
-.thumb-shape--gb-3 { width: 28px; height: 13px; top: calc(50% - 14px); left: calc(50% - 44px); } /* Target */
-.thumb-shape--gb-4 { width: 13px; height: 28px; top: calc(50% + 1px); left: calc(50% - 29px); } /* Vert 2 */
-.thumb-shape--gb-5 { width: 28px; height: 13px; top: calc(50% + 31px); left: calc(50% - 14px); } /* Horiz 2 */
+.gl-exit-chevron {
+  animation: glChevronPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes glTrailFlow {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes glChevronPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
 
 /* Asteroid Miner shapes */
 .thumb-shape--am-rock {

@@ -321,16 +321,111 @@
         <!-- Grid Lock -->
         <a href="grid-lock/" class="game-card" id="card-grid-lock">
           <div class="game-card__thumb game-card__thumb--grid">
-            <div class="thumb-shape thumb-shape--gl-board"></div>
-            <div class="thumb-shape thumb-shape--grid-block thumb-shape--gb-1"></div>
-            <div class="thumb-shape thumb-shape--grid-block thumb-shape--gb-2"></div>
-            <div class="thumb-shape thumb-shape--grid-block thumb-shape--grid-target thumb-shape--gb-3"></div>
-            <div class="thumb-shape thumb-shape--grid-block thumb-shape--gb-4"></div>
-            <div class="thumb-shape thumb-shape--grid-block thumb-shape--gb-5"></div>
+            <svg class="gl-thumb-svg" viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <radialGradient id="gl-exit-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#facc15" stop-opacity="0.55" />
+                  <stop offset="55%" stop-color="#fb923c" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="gl-board-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#111827" />
+                  <stop offset="100%" stop-color="#090d1a" />
+                </linearGradient>
+                <linearGradient id="gl-target-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#fb923c" />
+                  <stop offset="65%" stop-color="#ea580c" />
+                  <stop offset="100%" stop-color="#facc15" />
+                </linearGradient>
+                <linearGradient id="gl-h-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#10e6b2" />
+                  <stop offset="100%" stop-color="#059669" />
+                </linearGradient>
+                <linearGradient id="gl-v-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#b86bff" />
+                  <stop offset="100%" stop-color="#6d28d9" />
+                </linearGradient>
+              </defs>
+
+              <!-- Exit gate ambient glow -->
+              <circle cx="192" cy="72" r="34" fill="url(#gl-exit-glow)" />
+
+              <!-- 6x6 Cyber Board (56..176 x 20..140, 20px per cell) -->
+              <rect x="54" y="18" width="124" height="124" rx="8" fill="url(#gl-board-bg)" stroke="#fb923c" stroke-opacity="0.45" stroke-width="1.6" />
+              <!-- Row 3 exit lane subtle highlight -->
+              <rect x="56" y="60" width="122" height="20" fill="#fb923c" fill-opacity="0.08" />
+
+              <!-- 6x6 Grid lines -->
+              <g stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.9">
+                <line x1="76" y1="20" x2="76" y2="140" />
+                <line x1="96" y1="20" x2="96" y2="140" />
+                <line x1="116" y1="20" x2="116" y2="140" />
+                <line x1="136" y1="20" x2="136" y2="140" />
+                <line x1="156" y1="20" x2="156" y2="140" />
+                <line x1="56" y1="40" x2="176" y2="40" />
+                <line x1="56" y1="60" x2="176" y2="60" />
+                <line x1="56" y1="80" x2="176" y2="80" />
+                <line x1="56" y1="100" x2="176" y2="100" />
+                <line x1="56" y1="120" x2="176" y2="120" />
+              </g>
+
+              <!-- Carved Row 3 Exit Gate on right border -->
+              <rect x="175" y="60" width="12" height="20" fill="#0b1020" />
+              <rect x="175" y="58" width="11" height="3" rx="1.5" fill="#facc15" />
+              <rect x="175" y="79" width="11" height="3" rx="1.5" fill="#facc15" />
+              <path class="gl-exit-chevron" d="M 184 65 L 189 70 L 184 75 M 190 65 L 195 70 L 190 75 M 196 65 L 201 70 L 196 75" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Horizontal cyan blocks with horizontal grip grooves -->
+              <g>
+                <rect x="57" y="21" width="38" height="18" rx="4" fill="url(#gl-h-grad)" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="0.9" />
+                <line x1="70" y1="27.5" x2="82" y2="27.5" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round" />
+                <line x1="70" y1="32.5" x2="82" y2="32.5" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round" />
+
+                <rect x="117" y="101" width="58" height="18" rx="4" fill="url(#gl-h-grad)" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="0.9" />
+                <line x1="138" y1="107.5" x2="154" y2="107.5" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round" />
+                <line x1="138" y1="112.5" x2="154" y2="112.5" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+
+              <!-- Vertical violet blocks with vertical grip grooves -->
+              <g>
+                <rect x="97" y="21" width="18" height="38" rx="4" fill="url(#gl-v-grad)" stroke="#d8b4fe" stroke-opacity="0.5" stroke-width="0.9" />
+                <line x1="103.5" y1="34" x2="103.5" y2="46" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+                <line x1="108.5" y1="34" x2="108.5" y2="46" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+
+                <rect x="157" y="21" width="18" height="38" rx="4" fill="url(#gl-v-grad)" stroke="#d8b4fe" stroke-opacity="0.5" stroke-width="0.9" />
+                <line x1="163.5" y1="34" x2="163.5" y2="46" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+                <line x1="168.5" y1="34" x2="168.5" y2="46" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+
+                <rect x="77" y="81" width="18" height="58" rx="4" fill="url(#gl-v-grad)" stroke="#d8b4fe" stroke-opacity="0.5" stroke-width="0.9" />
+                <line x1="83.5" y1="102" x2="83.5" y2="118" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+                <line x1="88.5" y1="102" x2="88.5" y2="118" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+
+              <!-- Immovable 1x1 Grid Lock Pillar -->
+              <g>
+                <rect x="137" y="81" width="18" height="18" rx="3.5" fill="#1e293b" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1" />
+                <circle cx="140.5" cy="84.5" r="1" fill="#cbd5e1" fill-opacity="0.55" />
+                <circle cx="151.5" cy="84.5" r="1" fill="#cbd5e1" fill-opacity="0.55" />
+                <circle cx="140.5" cy="95.5" r="1" fill="#cbd5e1" fill-opacity="0.55" />
+                <circle cx="151.5" cy="95.5" r="1" fill="#cbd5e1" fill-opacity="0.55" />
+                <path d="M 142.5 86.5 L 149.5 93.5 M 149.5 86.5 L 142.5 93.5" stroke="#f87171" stroke-opacity="0.85" stroke-width="1.6" stroke-linecap="round" />
+              </g>
+
+              <!-- Escape streak trail behind orange target core -->
+              <line x1="66" y1="70" x2="115" y2="70" stroke="#fb923c" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round" />
+              <line class="gl-trail-line" x1="66" y1="70" x2="115" y2="70" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" />
+
+              <!-- Glowing Orange Target Core sliding into Exit Gate -->
+              <g class="gl-target-core">
+                <rect x="117" y="61" width="38" height="18" rx="4" fill="url(#gl-target-grad)" stroke="#fde047" stroke-width="1.2" />
+                <line x1="124" y1="70" x2="136" y2="70" stroke="#ffffff" stroke-opacity="0.78" stroke-width="2" stroke-linecap="round" />
+                <path d="M 141 66 L 145 70 L 141 74 M 146 66 L 150 70 L 146 74" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </svg>
           </div>
           <div class="game-card__body">
             <h2 class="game-card__title">Grid Lock</h2>
-            <p class="game-card__desc">Slide interlocking pieces on a grid to free the target block.</p>
+            <p class="game-card__desc">Slide interlocking blocks around grid pillars to free the target core across 20 tactical puzzles.</p>
             <span class="game-card__cta">Play <span class="game-card__cta-arrow">→</span></span>
           </div>
         </a>
