@@ -69,7 +69,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Tier 1** | [`quantum-checkers`](../arcade/quantum-checkers/index.html) | Tabletop Board Strategy (Board-first UI) | Missing promised piece entanglement; multi-jump piece-switch bug; inline `onclick`; needs inline 1P AI opponent, quantum tethers & tactile audio | Pending (3 sessions) |
 | **Done** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | Fixed completion crash, row-3 Exit Gate + escape sparks, tactile drag detents/bumps, Undo + keyboard play, 20 BFS-verified levels w/ Grid Pillars & mechanical audio | ✅ Complete |
 | **Done** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Fixed `1/60` sub-stepped HiDPI engine, normalized paddle bounce, touch-drag controls, 10 stages (armored/explosive/bumper bricks), 6 power-up capsules, pentatonic `audio.js`, and SVG card art | ✅ Complete |
-| **Tier 2** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Static bars despite card promising *"shifting gravity fields"*; fixed `400×600` non-HiDPI; unscaled frame-rate speed; needs wind shear, gravity cores, graze/dive heat & wind synth | Pending (2 sessions) |
+| **Done** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Fixed `1/60` HiDPI engine, Gravity Shear Streams, Singularity/Repulsor Cores, Sliding Phase Gates, Polarity Inverters, Risk-Dive/Graze `×5` multiplier, velocity-reactive `audio.js`, and SVG card art | ✅ Complete |
 | **Tier 2** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Uncoordinated per-layer spawning creates impossible 3-lane walls; frame-rate dependent; unguarded `localStorage`; needs fair wave director, depth-of-field visuals, touch buttons & plane-filtered audio | Pending (2 sessions) |
 | **Tier 2** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Progressive Labyrinth Climb (In-canvas screens) | Redraws all static walls + `shadowBlur` every frame; no live HUD; 1-cell-per-swipe touch tedium; needs offscreen wall cache, corridor glide, sonar ping, key-gates & cavern audio | Pending (2 sessions) |
 | **Tier 3** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | **Card bug:** `playCard()` resolves `Power Cycle` *before* removing card from `hand`; no `localStorage` run-save; no Draw/Discard pile viewer; needs combat VFX & radio-synth audio | Pending (2 sessions) |
@@ -202,8 +202,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.gravity-drop.high-score`, `arcade.gravity-drop.best-depth` (guarded `try...catch`), `arcade.gravity-drop.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Upgrade to fixed `1/60` timestep & HiDPI canvas; implement Gravity Shear Streams, Attractor/Repulsor Cores, sliding gates, and Risk-Dive / Near-Miss Graze multiplier.
-- [ ] **Session 2:** Add velocity-reactive procedural `audio.js` + header mute button, warp/speed-line VFX polish, and custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Upgrade to fixed `1/60` timestep & HiDPI canvas; implement Gravity Shear Streams, Attractor/Repulsor Cores, sliding gates, and Risk-Dive / Near-Miss Graze multiplier.
+- [x] **Session 2:** Add velocity-reactive procedural `audio.js` + header mute button, warp/speed-line VFX polish, and custom `240×160` SVG card thumbnail.
 
 ---
 

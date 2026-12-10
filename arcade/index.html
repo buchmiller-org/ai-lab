@@ -11,7 +11,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="landing.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=5">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
 </head>
@@ -50,19 +50,114 @@
         <!-- Gravity Drop -->
         <a href="gravity-drop/" class="game-card" id="card-gravity-drop">
           <div class="game-card__thumb game-card__thumb--gravity">
-            <div class="gravity-preview">
-              <div class="thumb-shape thumb-shape--gd-bar thumb-shape--gd-bar-1L"></div>
-              <div class="thumb-shape thumb-shape--gd-bar thumb-shape--gd-bar-1R"></div>
-              <div class="thumb-shape thumb-shape--gd-bar thumb-shape--gd-bar-2L"></div>
-              <div class="thumb-shape thumb-shape--gd-bar thumb-shape--gd-bar-2R"></div>
-              <div class="thumb-shape thumb-shape--gd-bar thumb-shape--gd-bar-3L"></div>
-              <div class="thumb-shape thumb-shape--gd-bar thumb-shape--gd-bar-3R"></div>
-              <div class="thumb-shape thumb-shape--gd-orb"></div>
-            </div>
+            <svg class="gd-thumb-svg" viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <radialGradient id="gd-well-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#a855f7" stop-opacity="0.58" />
+                  <stop offset="55%" stop-color="#a855f7" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="gd-orb-grad" cx="35%" cy="30%" r="68%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="38%" stop-color="#e9d5ff" />
+                  <stop offset="75%" stop-color="#a855f7" />
+                  <stop offset="100%" stop-color="#6b21a8" />
+                </radialGradient>
+                <linearGradient id="gd-shear-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                  <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="gd-trail-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+                  <stop offset="55%" stop-color="#a855f7" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#facc15" />
+                </linearGradient>
+                <radialGradient id="gd-graze-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#facc15" stop-opacity="0.7" />
+                  <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Vertical deep-space shaft lines & depth ticks -->
+              <g stroke="#a855f7" stroke-opacity="0.09" stroke-width="1">
+                <line x1="48" y1="6" x2="48" y2="154" />
+                <line x1="84" y1="6" x2="84" y2="154" />
+                <line x1="120" y1="6" x2="120" y2="154" />
+                <line x1="156" y1="6" x2="156" y2="154" />
+                <line x1="192" y1="6" x2="192" y2="154" />
+                <line x1="20" y1="40" x2="220" y2="40" />
+                <line x1="20" y1="80" x2="220" y2="80" />
+                <line x1="20" y1="120" x2="220" y2="120" />
+              </g>
+
+              <!-- Edge Risk-Dive speed lines -->
+              <g stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.3" stroke-linecap="round">
+                <line x1="20" y1="18" x2="20" y2="42" />
+                <line x1="26" y1="96" x2="26" y2="128" />
+                <line x1="218" y1="26" x2="218" y2="56" />
+                <line x1="212" y1="104" x2="212" y2="132" />
+              </g>
+
+              <!-- Gravity Shear Stream band -->
+              <rect x="16" y="42" width="208" height="28" fill="url(#gd-shear-grad)" />
+              <line x1="16" y1="44" x2="224" y2="44" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 4" />
+              <line x1="16" y1="68" x2="224" y2="68" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 4" />
+              <g class="gd-shear-chevrons" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 46 51 L 52 56 L 46 61" />
+                <path d="M 56 51 L 62 56 L 56 61" />
+                <path d="M 176 51 L 182 56 L 176 61" />
+                <path d="M 186 51 L 192 56 L 186 61" />
+              </g>
+
+              <!-- Singularity Core + concentric gravity rings -->
+              <circle class="gd-well-aura" cx="164" cy="96" r="32" fill="url(#gd-well-glow)" />
+              <circle cx="164" cy="96" r="24" fill="none" stroke="#a855f7" stroke-opacity="0.28" stroke-width="1.1" stroke-dasharray="3 4" />
+              <circle cx="164" cy="96" r="15" fill="none" stroke="#d8b4fe" stroke-opacity="0.45" stroke-width="1.1" />
+              <circle cx="164" cy="96" r="7.5" fill="#090514" stroke="#d8b4fe" stroke-width="1.8" />
+              <circle cx="164" cy="96" r="2.5" fill="#ffffff" />
+
+              <!-- Row 1 Barrier (Cyan) -->
+              <rect x="20" y="24" width="68" height="6" rx="3" fill="#06d6a0" />
+              <rect x="132" y="24" width="88" height="6" rx="3" fill="#06d6a0" />
+              <circle cx="88" cy="27" r="2.6" fill="#ffffff" />
+              <circle cx="132" cy="27" r="2.6" fill="#ffffff" />
+
+              <!-- Row 2 Sliding Phase Gate (Pink + Gold beacons) -->
+              <line x1="68" y1="84" x2="156" y2="84" stroke="#facc15" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3" />
+              <rect x="20" y="81" width="60" height="6" rx="3" fill="#f472b6" />
+              <rect x="128" y="81" width="92" height="6" rx="3" fill="#f472b6" />
+              <circle cx="80" cy="84" r="3" fill="#facc15" />
+              <circle cx="128" cy="84" r="3" fill="#facc15" />
+
+              <!-- Row 3 Barrier (Blue) -->
+              <rect x="20" y="136" width="96" height="6" rx="3" fill="#38bdf8" />
+              <rect x="164" y="136" width="56" height="6" rx="3" fill="#38bdf8" />
+              <circle cx="116" cy="139" r="2.6" fill="#ffffff" />
+              <circle cx="164" cy="139" r="2.6" fill="#ffffff" />
+
+              <!-- Curved gravity-bent dive trajectory -->
+              <path d="M 108 12 Q 112 46, 94 74 T 134 126" fill="none" stroke="url(#gd-trail-grad)" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round" />
+              <path class="gd-trail-line" d="M 108 12 Q 112 46, 94 74 T 134 126" fill="none" stroke="url(#gd-trail-grad)" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />
+
+              <!-- Near-Miss Graze flash at Row 2 gate lip -->
+              <circle cx="82" cy="84" r="14" fill="url(#gd-graze-glow)" />
+              <circle cx="86" cy="78" r="1.6" fill="#facc15" />
+              <circle cx="77" cy="90" r="1.4" fill="#38bdf8" />
+              <circle cx="91" cy="89" r="1.3" fill="#ffffff" />
+
+              <!-- Falling Orb (Risk-Dive glow) -->
+              <g class="gd-orb-hero">
+                <circle cx="134" cy="121" r="13" fill="#38bdf8" fill-opacity="0.22" />
+                <ellipse cx="134" cy="121" rx="8.2" ry="9.6" fill="url(#gd-orb-grad)" stroke="#f3e8ff" stroke-width="1.2" />
+                <circle cx="131.5" cy="117.5" r="2.3" fill="#ffffff" fill-opacity="0.9" />
+              </g>
+            </svg>
           </div>
           <div class="game-card__body">
             <h2 class="game-card__title">Gravity Drop</h2>
-            <p class="game-card__desc">Guide a falling orb through shifting gravity fields. Quick reflexes required.</p>
+            <p class="game-card__desc">Guide a falling orb through gravity shear, singularities, and shifting phase gates.</p>
             <span class="game-card__cta">Play <span class="game-card__cta-arrow">→</span></span>
           </div>
         </a>
