@@ -65,7 +65,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | --- | --- | --- | --- | --- |
 | **Done** | [`warp-chess`](../arcade/warp-chess/index.html) | Portal Chess | Deterministic warp engine, telefrag rules, 3-tier AI, warp puzzles, SVG beams & audio | ✅ Complete |
 | **Done** | [`cyber-pong`](../arcade/cyber-pong/index.html) | Cyber Paddle Duel | Sub-stepped `1/60` physics, 5 mid-court anomalies, 3-tier AI, mouse/dual-touch, audio | ✅ Complete |
-| **Done** | [`neon-snake`](../arcade/neon-snake/index.html) | Rhythm Neon Snake | 2-step turn buffer, sub-tick HiDPI interpolation, speed-locked synth beat, combos | ✅ Complete |
+| **Done** | [`neon-snake`](../arcade/neon-snake/index.html) | Rhythm Neon Snake | 2-step turn buffer, sub-tick HiDPI interpolation, speed-locked synth beat, combos, SVG card art | ✅ Complete |
 | **Tier 1** | [`quantum-checkers`](../arcade/quantum-checkers/index.html) | Tabletop Board Strategy (Board-first UI) | Missing promised piece entanglement; multi-jump piece-switch bug; inline `onclick`; needs inline 1P AI opponent, quantum tethers & tactile audio | Pending (3 sessions) |
 | **Done** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | Fixed completion crash, row-3 Exit Gate + escape sparks, tactile drag detents/bumps, Undo + keyboard play, 20 BFS-verified levels w/ Grid Pillars & mechanical audio | ✅ Complete |
 | **Done** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Fixed `1/60` sub-stepped HiDPI engine, normalized paddle bounce, touch-drag controls, 10 stages (armored/explosive/bumper bricks), 6 power-up capsules, pentatonic `audio.js`, and SVG card art | ✅ Complete |
