@@ -21,6 +21,7 @@ This document lays out concrete, **genre-tailored** upgrade plans to bring every
 > - Load Google Fonts (`Orbitron`, `Inter`) via `<link>` + `preconnect` in HTML, never CSS `@import`.
 > - Link suite styles via `../styles.css`; never import assets across sibling games or suites.
 > - Namespace all `localStorage` keys as `arcade.<game-name>.<key>` inside `try...catch` blocks.
+> - Bump `?v=<N>` query parameters on modified local `<link>` / `<script>` tags (including `landing.css` in `arcade/index.html` when edited) to bust GitHub Pages browser caches.
 > - Run `python3 scripts/check.py` (or `python scripts/check.py`) at the end of every session.
 
 ---
@@ -391,6 +392,7 @@ IMPORTANT — Tailor to THIS game's genre and existing UI:
 Scope & Verification:
 1. Execute all remaining sessions if the game has 1–2 sessions left (or Sessions 1 & 2 if it has 3).
 2. When completing the game's FINAL session, upgrade its card thumbnail in `arcade/index.html` (and `arcade/landing.css` if needed) to a bespoke `<svg viewBox="0 0 240 160">` scene capturing THIS game's unique look.
-3. Mark completed `- [x]` checkboxes in `_ideas/arcade-quality-roadmap.md`.
-4. Run `node --check` on all JS files in that game's folder, verify all referenced DOM IDs exist in its `index.html`, and run `python scripts/check.py`.
+3. Add or increment `?v=<N>` query parameters on all modified local CSS/JS `<link>` and `<script>` tags in the game's `index.html` (and on `landing.css` in `arcade/index.html` if modified) to prevent stale GitHub Pages browser caching.
+4. Mark completed `- [x]` checkboxes in `_ideas/arcade-quality-roadmap.md`.
+5. Run `node --check` on all JS files in that game's folder, verify all referenced DOM IDs exist in its `index.html`, and run `python scripts/check.py`.
 ```

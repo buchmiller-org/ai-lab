@@ -44,6 +44,11 @@ It serves as a parent hub for diverse, independent web experiments, tools, visua
    - Standalone tools must use: `tool.<tool-name>.<key>`.
    - Always wrap storage calls in `try...catch` blocks to protect against private browsing modes or quota errors.
 
+6. **Cache-Busting Static Assets on Updates (`?v=N`)**
+   - Because GitHub Pages caches static `.css` and `.js` files without a bundler or content-hash build step, browsers can serve stale cached styles/scripts alongside freshly deployed HTML.
+   - Whenever you modify an existing local `.css` or `.js` file (or add a new script referenced by an existing page), add or increment a `?v=<N>` query parameter on the referencing `<link rel="stylesheet">` and `<script src>` tags in the page's HTML (e.g., `style.css?v=2`, `game.js?v=2`, or `landing.css?v=3` when editing `arcade/landing.css`).
+   - `scripts/check.py` automatically strips query parameters when validating relative asset paths.
+
 ---
 
 ## Designing New Pages & Standalone Projects

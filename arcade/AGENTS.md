@@ -11,6 +11,7 @@ Arcade-specific rules & additions:
 2. **Visual & Font Identity:** Google Fonts (Orbitron for headers + Inter for UI/body) must be loaded via `<link>` tags in HTML `<head>` with preconnect hints. **Never use CSS `@import`** to prevent font flash (FOUT).
 3. **Mobile Viewport & `user-scalable=no` Decision:** Arcade game pages may use `<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">` to prevent accidental double-tap-to-zoom or pinch gestures from disrupting fast canvas/touch gameplay.
    - *Accessibility Trade-off:* Disabling user scaling impacts low-vision accessibility. This is an intentional trade-off *strictly limited* to interactive arcade game canvases requiring fast touch interactions. It must never be applied to landing pages, documentation, tools, or non-arcade projects. Ensure game typography, HUD elements, and high-contrast visuals remain clearly legible on smaller mobile screens.
+4. **Cache-Busting on Game & Landing Updates (`?v=N`):** Whenever modifying an existing game's `style.css` / `.js` files or `arcade/landing.css`, add or increment `?v=<N>` on the `<link>` / `<script>` tags in the corresponding `index.html` so returning visitors on GitHub Pages do not receive new HTML mixed with stale cached CSS or JS.
 
 ## Recommended Libraries
 
