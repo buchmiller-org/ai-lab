@@ -11,7 +11,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="landing.css?v=6">
+  <link rel="stylesheet" href="landing.css?v=7">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
 </head>
@@ -251,26 +251,104 @@
         <!-- Pixel Maze -->
         <a href="pixel-maze/" class="game-card" id="card-pixel-maze">
           <div class="game-card__thumb game-card__thumb--maze">
-            <!-- Maze Walls -->
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-1"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-2"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-3"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-4"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-5"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-6"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-7"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-8"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-9"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-10"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-11"></div>
-            <div class="thumb-shape thumb-shape--maze-line thumb-shape--ml-12"></div>
-            <!-- Entities -->
-            <div class="thumb-shape thumb-shape--player"></div>
-            <div class="thumb-shape thumb-shape--exit"></div>
+            <svg class="pm-thumb-svg" viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <radialGradient id="pm-sonar-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                  <stop offset="60%" stop-color="#06d6a0" stop-opacity="0.1" />
+                  <stop offset="100%" stop-color="#0a1628" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="pm-exit-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f472b6" stop-opacity="0.65" />
+                  <stop offset="60%" stop-color="#f472b6" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="pm-warp-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#a855f7" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Subtle cavern cell grid (7x5: x=36..204, y=20..140, 24px per cell) -->
+              <g stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1">
+                <line x1="60" y1="20" x2="60" y2="140" />
+                <line x1="84" y1="20" x2="84" y2="140" />
+                <line x1="108" y1="20" x2="108" y2="140" />
+                <line x1="132" y1="20" x2="132" y2="140" />
+                <line x1="156" y1="20" x2="156" y2="140" />
+                <line x1="180" y1="20" x2="180" y2="140" />
+                <line x1="36" y1="44" x2="204" y2="44" />
+                <line x1="36" y1="68" x2="204" y2="68" />
+                <line x1="36" y1="92" x2="204" y2="92" />
+                <line x1="36" y1="116" x2="204" y2="116" />
+              </g>
+
+              <!-- Sonar Pulse glow & concentric wave rings around player (cell 1,1 -> 72,56) -->
+              <circle cx="72" cy="56" r="54" fill="url(#pm-sonar-glow)" />
+              <circle class="pm-sonar-ring" cx="72" cy="56" r="28" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="6 4" />
+              <circle class="pm-sonar-ring pm-sonar-ring--outer" cx="72" cy="56" r="46" fill="none" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="8 6" />
+
+              <!-- Ariadne breadcrumb trail from (0,0) -> (1,0) -> (1,1) -->
+              <polyline points="48,32 48,56 72,56" fill="none" stroke="#06d6a0" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Linked Warp Vent arc (2,3 -> 4,0 : 96,104 -> 144,32) -->
+              <path class="pm-warp-arc" d="M 96 104 Q 110 56, 144 32" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 4" />
+
+              <!-- Neon Golden Labyrinth Walls -->
+              <g fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Outer border -->
+                <rect x="36" y="20" width="168" height="120" rx="4" stroke-opacity="0.88" />
+                <!-- Interior walls -->
+                <path d="M 60 20 V 44 H 108 V 68 H 84 V 116" />
+                <path d="M 36 92 H 60" />
+                <path d="M 108 44 H 132 V 20" />
+                <path d="M 132 68 H 180 V 44 H 156" />
+                <path d="M 108 92 H 156 V 140" />
+                <path d="M 132 116 H 108" />
+                <path d="M 180 92 V 116 H 204" />
+              </g>
+
+              <!-- Locked Laser Gate across passage at x=180, y=116..140 -->
+              <line x1="180" y1="119" x2="180" y2="137" stroke="#fb7185" stroke-opacity="0.38" stroke-width="5.5" stroke-linecap="round" />
+              <line x1="180" y1="119" x2="180" y2="137" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="180" cy="119" r="1.8" fill="#ffe4e6" />
+              <circle cx="180" cy="137" r="1.8" fill="#ffe4e6" />
+
+              <!-- Linked Warp Vents (Violet) -->
+              <g>
+                <circle cx="96" cy="104" r="11" fill="url(#pm-warp-glow)" />
+                <circle cx="96" cy="104" r="6.8" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="4 3" />
+                <circle cx="96" cy="104" r="2.6" fill="#d8b4fe" />
+
+                <circle cx="144" cy="32" r="11" fill="url(#pm-warp-glow)" />
+                <circle cx="144" cy="32" r="6.8" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="4 3" />
+                <circle cx="144" cy="32" r="2.6" fill="#d8b4fe" />
+              </g>
+
+              <!-- Cyan Data Keycard diamond at (5,2 -> 168,80) -->
+              <g>
+                <circle cx="168" cy="80" r="9" fill="#38bdf8" fill-opacity="0.2" />
+                <polygon points="168,73 174,80 168,87 162,80" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1" />
+              </g>
+
+              <!-- Player Core at (1,1 -> 72,56) -->
+              <g class="pm-player-core">
+                <circle cx="72" cy="56" r="11" fill="#06d6a0" fill-opacity="0.25" />
+                <rect x="65.5" y="49.5" width="13" height="13" rx="2.5" fill="#06d6a0" />
+                <rect x="69.5" y="53.5" width="5" height="5" rx="1" fill="#d1fae5" />
+              </g>
+
+              <!-- Pulsing Pink Exit Portal at (6,4 -> 192,128) -->
+              <g class="pm-exit-core">
+                <circle cx="192" cy="128" r="14" fill="url(#pm-exit-glow)" />
+                <rect x="184.5" y="120.5" width="15" height="15" rx="3" fill="#f472b6" />
+                <rect x="189" y="125" width="6" height="6" rx="1.2" fill="#ffffff" fill-opacity="0.75" />
+              </g>
+            </svg>
           </div>
           <div class="game-card__body">
             <h2 class="game-card__title">Pixel Maze</h2>
-            <p class="game-card__desc">Navigate procedurally generated mazes that grow more complex each level.</p>
+            <p class="game-card__desc">Navigate glowing labyrinths with sonar pulses, laser gates, and warp vents.</p>
             <span class="game-card__cta">Play <span class="game-card__cta-arrow">→</span></span>
           </div>
         </a>
