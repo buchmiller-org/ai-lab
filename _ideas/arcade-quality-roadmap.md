@@ -72,7 +72,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Fixed `1/60` HiDPI engine, Gravity Shear Streams, Singularity/Repulsor Cores, Sliding Phase Gates, Polarity Inverters, Risk-Dive/Graze `×5` multiplier, velocity-reactive `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Fixed `1/60` HiDPI engine, fair Sector Director, Sync Shards & Phase Sync `×5` multiplier, depth-of-field trails, mobile touch buttons, Z-depth-filtered `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Progressive Labyrinth Climb (In-canvas screens) | Offscreen HiDPI wall cache + twilight fog (Lv3+), live HUD, Ariadne breadcrumbs, smooth key-hold & corridor-gliding touch, Sonar Pulse, Data Keycards & Laser Gates, Warp Vents, cavern `audio.js`, and SVG card art | ✅ Complete |
-| **Tier 3** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | **Card bug:** `playCard()` resolves `Power Cycle` *before* removing card from `hand`; no `localStorage` run-save; no Draw/Discard pile viewer; needs combat VFX & radio-synth audio | Pending (2 sessions) |
+| **Done** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | Fixed `Power Cycle` hand-splice & enemy debuff bugs, Deck/Draw/Discard inspector modal, `1–9`/`E`/`D`/`M` shortcuts, guarded mid-run auto-save + career stats, SVG beam VFX & popups, radio `audio.js`, and SVG card art | ✅ Complete |
 | **Tier 3** | [`tower-surge`](../arcade/tower-surge/index.html) | Tactical Wave Defense (HUD + build bar + inspector) | `"Resume Campaign"` hides `"New Game"` completely; 1 hardcoded map; fixed non-HiDPI canvas; no `2×` speed or target priority; needs Cryo slow tower, 3 maps & turret audio | Pending (2 sessions) |
 | **Tier 3** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Bullet-Hell Survival (Instant arena launch) | Arena size equals raw viewport pixels (breaks fairness); WASD fights mouse lerp; passive dodging only; needs fixed logical arena + HiDPI, graze-charged EMP/Dash & threat telegraphs | Pending (2 sessions) |
 | **Tier 3** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Alien Pattern Cryptograph (Console screen flow) | 1 mistake = instant Game Over with zero answer reveal; `setInterval` timer; no `1–9` keys; silent despite memory gameplay begging for tonal glyph melodies | Pending (2 sessions) |
@@ -272,8 +272,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.rogue-signal.run-save`, `arcade.rogue-signal.career`, `arcade.rogue-signal.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Fix `playCard()` `Power Cycle` hand-splice bug, add clickable Draw/Discard/Deck inspector modal, `1–9`/`E` keyboard shortcuts, and guarded mid-run auto-save + Resume on `#screen-title`.
-- [ ] **Session 2:** Add combat signal/beam VFX & floating damage numbers, deep-space radio `audio.js` + header mute button, and custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Fix `playCard()` `Power Cycle` hand-splice bug, add clickable Draw/Discard/Deck inspector modal, `1–9`/`E` keyboard shortcuts, and guarded mid-run auto-save + Resume on `#screen-title`.
+- [x] **Session 2:** Add combat signal/beam VFX & floating damage numbers, deep-space radio `audio.js` + header mute button, and custom `240×160` SVG card thumbnail.
 
 ---
 

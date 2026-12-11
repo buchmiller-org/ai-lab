@@ -250,7 +250,11 @@
 }
 
 .game-card__thumb--signal {
-  background: linear-gradient(160deg, #1f0a0a 0%, #2a1005 100%);
+  background:
+    radial-gradient(circle at 26% 68%, rgba(251, 146, 60, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 76% 28%, rgba(239, 68, 68, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 68% 78%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+    linear-gradient(160deg, #1b090c 0%, #24100a 55%, #070b15 100%);
 }
 
 .game-card__thumb--glyph {
@@ -577,94 +581,50 @@
   50% { transform: translateY(-3px) scale(1.05); }
 }
 
-/* Rogue Signal thumbnail shapes */
-
-/* Dish = U-shaped bowl opening upward */
-.thumb-shape--rs-dish {
-  width: 24px;
-  height: 12px;
-  border: 3px solid #fb923c;
-  border-bottom-left-radius: 100px;
-  border-bottom-right-radius: 100px;
-  border-top: none;
-  position: absolute;
-  bottom: 55px;
-  left: calc(50% - 12px);
-  box-shadow: 0 3px 10px rgba(251, 146, 60, 0.6);
-  opacity: 0.9;
+/* Rogue Signal SVG Thumbnail */
+.rs-thumb-svg {
+  filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.24));
 }
 
-/* Vertical stem below dish */
-.thumb-shape--rs-dish::after {
-  content: '';
-  position: absolute;
-  width: 3px;
-  height: 20px;
-  background: #fb923c;
-  bottom: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 2px;
-  box-shadow: 0 0 6px rgba(251, 146, 60, 0.4);
+.rs-probe-hero {
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.55));
 }
 
-/* Waves = top-half arcs radiating upward from dish */
-.thumb-shape--rs-wave {
-  position: absolute;
-  border: 2px solid rgba(239, 68, 68, 0.5);
-  border-top-left-radius: 100px;
-  border-top-right-radius: 100px;
-  border-bottom: none;
-  transform-origin: center bottom;
-  animation: rsWavePulse 2.4s ease-out infinite;
+.rs-beam-line {
+  animation: rsBeamFlow 1.8s linear infinite;
 }
 
-.thumb-shape--rs-wave-1 {
-  width: 22px;
-  height: 11px;
-  bottom: 67px;
-  left: calc(50% - 11px);
-  animation-delay: 0s;
+.rs-wave-arc {
+  animation: rsArcPulse 2.2s ease-in-out infinite alternate;
 }
 
-.thumb-shape--rs-wave-2 {
-  width: 38px;
-  height: 19px;
-  bottom: 67px;
-  left: calc(50% - 19px);
-  animation-delay: 0.5s;
+.rs-wave-arc--2 {
+  animation-delay: 0.35s;
 }
 
-.thumb-shape--rs-wave-3 {
-  width: 54px;
-  height: 27px;
-  bottom: 67px;
-  left: calc(50% - 27px);
-  animation-delay: 1s;
+.rs-wave-arc--3 {
+  animation-delay: 0.7s;
 }
 
-@keyframes rsWavePulse {
-  0% { opacity: 0.7; transform: scale(1); }
-  100% { opacity: 0; transform: scaleX(1.3) scaleY(1.5); }
+.rs-target-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rsReticlePulse 2.4s ease-in-out infinite alternate;
 }
 
-/* Distant probe dot above the waves */
-.thumb-shape--rs-probe {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.8), 0 0 28px rgba(239, 68, 68, 0.3);
-  position: absolute;
-  top: 30px;
-  left: calc(50% - 4px);
-  animation: rsProbeFloat 3s ease-in-out infinite;
-  opacity: 0.9;
+@keyframes rsBeamFlow {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
 }
 
-@keyframes rsProbeFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+@keyframes rsArcPulse {
+  0% { opacity: 0.4; }
+  100% { opacity: 0.95; }
+}
+
+@keyframes rsReticlePulse {
+  0% { opacity: 0.7; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1.06); }
 }
 
 /* Glyph Decoder thumbnail shapes */

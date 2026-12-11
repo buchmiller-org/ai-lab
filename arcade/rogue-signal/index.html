@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 
 <body>
@@ -29,6 +29,9 @@
     <header class="arcade-header">
       <a href="../" class="back-link" id="back-link">← Back to Arcade</a>
       <h1 class="arcade-header__title arcade-header__title--gradient title-rs">Rogue Signal</h1>
+      <div class="arcade-header__right">
+        <button type="button" class="rs-mute-btn" id="btn-mute" title="Toggle radio audio (M)" aria-pressed="false" aria-label="Toggle radio audio">🔊 SFX</button>
+      </div>
     </header>
 
     <!-- HUD -->
@@ -45,10 +48,10 @@
         <span class="hud__label">Credits</span>
         <span class="hud__value" id="hud-credits">0</span>
       </div>
-      <div class="hud__item">
-        <span class="hud__label">Deck</span>
+      <button type="button" class="hud__item hud__item--btn" id="btn-inspect-deck" title="Inspect signal deck (D)">
+        <span class="hud__label">Deck ▾</span>
         <span class="hud__value" id="hud-deck">8</span>
-      </div>
+      </button>
     </div>
 
     <!-- Game Container — screens swap in/out -->
@@ -66,10 +69,15 @@
           </div>
           <h2 class="overlay__title">Rogue Signal</h2>
           <p class="overlay__subtitle">Guide a lost probe home through hostile deep space.<br>Your only tool: a deck of radio signal commands.</p>
-          <button class="btn btn--primary" id="btn-start">Begin Transmission</button>
+          <div class="title-actions" id="title-actions">
+            <button type="button" class="btn btn--primary" id="btn-resume" style="display:none">Resume Transmission</button>
+            <button type="button" class="btn btn--primary" id="btn-start">Begin Transmission</button>
+          </div>
+          <p class="resume-meta" id="resume-meta" style="display:none"></p>
+          <div class="title-career" id="title-career" style="display:none"></div>
           <div class="title-hints">
-            <span class="control-hint">Deck-builder roguelike</span>
-            <span class="control-hint">3 sectors · 8 starter cards</span>
+            <span class="control-hint">1–9 Play Card · E End Turn</span>
+            <span class="control-hint">D Deck · M Audio</span>
           </div>
         </div>
       </div>
@@ -86,7 +94,11 @@
 
       <!-- Combat Screen -->
       <div class="screen" id="screen-combat">
-        <div class="combat-container">
+        <div class="combat-container" id="combat-container">
+          <div class="combat-vfx-layer" id="combat-vfx-layer" aria-hidden="true">
+            <svg class="vfx-svg" id="vfx-svg"></svg>
+          </div>
+
           <!-- Enemy Area -->
           <div class="enemy-area" id="enemy-area">
             <!-- Populated by render.js -->
@@ -94,15 +106,16 @@
 
           <!-- Combat Info -->
           <div class="combat-info">
-            <div class="combat-info__energy" id="combat-energy">
+            <div class="combat-info__energy" id="combat-energy" title="Signal energy available this turn">
               <span class="energy-icon">⚡</span>
               <span id="energy-current">3</span>/<span id="energy-max">3</span>
+              <span class="energy-jam-badge" id="energy-jam-badge" style="display:none" title="Signal jammed by enemy: -1 energy this turn">JAM</span>
             </div>
             <div class="combat-info__piles">
-              <span class="pile-info" id="draw-pile-info" title="Draw pile">🃏 <span id="draw-count">0</span></span>
-              <span class="pile-info" id="discard-pile-info" title="Discard pile">♻️ <span id="discard-count">0</span></span>
+              <button type="button" class="pile-info pile-info--btn" id="draw-pile-info" title="Inspect Draw Pile">🃏 <span id="draw-count">0</span></button>
+              <button type="button" class="pile-info pile-info--btn" id="discard-pile-info" title="Inspect Discard Pile">♻️ <span id="discard-count">0</span></button>
             </div>
-            <button class="btn btn--small btn--end-turn" id="btn-end-turn">End Turn</button>
+            <button type="button" class="btn btn--small btn--end-turn" id="btn-end-turn" title="End Turn (E)">End Turn <kbd class="btn-kbd">E</kbd></button>
           </div>
 
           <!-- Hand Area -->
@@ -203,11 +216,12 @@
 
   </div><!-- /game-page -->
 
-  <!-- Game scripts (order matters — data first, then engine, render, main) -->
-  <script src="data.js"></script>
-  <script src="engine.js"></script>
-  <script src="render.js"></script>
-  <script src="game.js"></script>
+  <!-- Game scripts (order matters — data first, then audio, engine, render, main) -->
+  <script src="data.js?v=2"></script>
+  <script src="audio.js?v=1"></script>
+  <script src="engine.js?v=2"></script>
+  <script src="render.js?v=2"></script>
+  <script src="game.js?v=2"></script>
 
 </body>
 

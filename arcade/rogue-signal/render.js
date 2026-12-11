@@ -3,7 +3,7 @@
    DOM rendering for all game screens
    ============================================ */
 
-/* global RSData, RSEngine */
+/* global RSData, RSEngine, RSAudio */
 
 window.RSRender = (() => {
   'use strict';
@@ -22,18 +22,33 @@ window.RSRender = (() => {
       screens[s] = $('screen-' + s);
     });
 
+    // Header & Title
+    els.btnMute = $('btn-mute');
+    els.btnResume = $('btn-resume');
+    els.btnStart = $('btn-start');
+    els.resumeMeta = $('resume-meta');
+    els.titleCareer = $('title-career');
+
     // HUD
     els.hudHp = $('hud-hp');
     els.hudSector = $('hud-sector');
     els.hudCredits = $('hud-credits');
     els.hudDeck = $('hud-deck');
+    els.btnInspectDeck = $('btn-inspect-deck');
     els.hud = $('hud');
 
     // Combat
+    els.combatContainer = $('combat-container');
+    els.combatVfxLayer = $('combat-vfx-layer');
+    els.vfxSvg = $('vfx-svg');
     els.enemyArea = $('enemy-area');
     els.handArea = $('hand-area');
+    els.combatEnergy = $('combat-energy');
     els.energyCurrent = $('energy-current');
     els.energyMax = $('energy-max');
+    els.energyJamBadge = $('energy-jam-badge');
+    els.drawPileInfo = $('draw-pile-info');
+    els.discardPileInfo = $('discard-pile-info');
     els.drawCount = $('draw-count');
     els.discardCount = $('discard-count');
     els.btnEndTurn = $('btn-end-turn');
@@ -83,6 +98,46 @@ window.RSRender = (() => {
     // Show/hide HUD based on screen
     const showHud = ['map', 'combat', 'reward', 'shop', 'event'].includes(name);
     els.hud.classList.toggle('hud--visible', showHud);
+  }
+
+  // ─── Title Meta (Resume + Career) ────────────────────────────
+  function renderTitleMeta(savedSummary, career, totalUniqueCards) {
+    if (savedSummary) {
+      els.btnResume.style.display = '';
+      els.btnResume.textContent = `Resume Transmission (Sector ${savedSummary.sector + 1})`;
+      els.btnStart.classList.remove('btn--primary');
+      els.btnStart.classList.add('btn--secondary');
+      els.btnStart.textContent = 'New Transmission';
+      els.resumeMeta.style.display = '';
+      els.resumeMeta.textContent = `Sector ${savedSummary.sector + 1} (${savedSummary.sectorName}) · HP ${savedSummary.hp}/${savedSummary.maxHp} · ${savedSummary.deckSize} Cards`;
+    } else {
+      els.btnResume.style.display = 'none';
+      els.btnStart.classList.remove('btn--secondary');
+      els.btnStart.classList.add('btn--primary');
+      els.btnStart.textContent = 'Begin Transmission';
+      els.resumeMeta.style.display = 'none';
+    }
+
+    if (career && career.runs > 0) {
+      els.titleCareer.style.display = 'flex';
+      const mastered = Array.isArray(career.discoveredCards) ? career.discoveredCards.length : 0;
+      els.titleCareer.innerHTML = `
+        <span class="career-chip">🏆 Wins <strong>${career.wins}</strong></span>
+        <span class="career-chip">📡 Runs <strong>${career.runs}</strong></span>
+        <span class="career-chip">🌌 Best Sector <strong>${career.bestSector || 1}/3</strong></span>
+        <span class="career-chip">🃏 Signals <strong>${mastered}/${totalUniqueCards}</strong></span>
+      `;
+    } else {
+      els.titleCareer.style.display = 'none';
+      els.titleCareer.innerHTML = '';
+    }
+  }
+
+  function updateMuteButton(isMuted) {
+    if (!els.btnMute) return;
+    els.btnMute.textContent = isMuted ? '🔇 Muted' : '🔊 SFX';
+    els.btnMute.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+    els.btnMute.classList.toggle('rs-mute-btn--muted', Boolean(isMuted));
   }
 
   // ─── HUD ────────────────────────────────────────────────────────
@@ -223,12 +278,20 @@ window.RSRender = (() => {
       if (enemy.boss) div.classList.add('enemy--boss');
       div.dataset.uid = enemy.uid;
 
-      // Intent indicator
-      const intent = document.createElement('div');
+      // Intent indicator with plain-English tooltip
+      const intent = document.createElement('button');
+      intent.type = 'button';
       intent.className = 'enemy__intent';
       const intentInfo = formatIntent(enemy.intent, enemy);
       intent.innerHTML = intentInfo.html;
       intent.classList.add('enemy__intent--' + enemy.intent.type);
+      if (intentInfo.heavy) intent.classList.add('enemy__intent--heavy');
+      intent.dataset.tooltip = intentInfo.tooltip;
+      intent.title = intentInfo.tooltip;
+      intent.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleTooltipPill(intent);
+      });
       div.appendChild(intent);
 
       // Sprite
@@ -237,7 +300,7 @@ window.RSRender = (() => {
       sprite.textContent = enemy.sprite;
       div.appendChild(sprite);
 
-      // Name + HP bar
+      // Name + HP bar + status chips
       const info = document.createElement('div');
       info.className = 'enemy__info';
 
@@ -257,14 +320,42 @@ window.RSRender = (() => {
       const hpText = document.createElement('div');
       hpText.className = 'enemy__hp-text';
       hpText.textContent = `${enemy.hp}/${enemy.maxHp}`;
-      if (enemy.block > 0) hpText.textContent += ` 🛡${enemy.block}`;
-      if (enemy.weak > 0) hpText.textContent += ` 💫${enemy.weak}`;
       info.appendChild(hpText);
+
+      if (enemy.block > 0 || enemy.weak > 0 || enemy.buffStacks > 0) {
+        const statuses = document.createElement('div');
+        statuses.className = 'enemy__statuses';
+
+        if (enemy.block > 0) {
+          statuses.appendChild(createStatusChip(
+            'block',
+            `🛡 ${enemy.block}`,
+            `Shield Block (${enemy.block}): Absorbs incoming damage before HP.`
+          ));
+        }
+        if (enemy.weak > 0) {
+          statuses.appendChild(createStatusChip(
+            'weak',
+            `💫 ${enemy.weak}`,
+            `Weak (${enemy.weak}t): Enemy attack damage reduced by 25%.`
+          ));
+        }
+        if (enemy.buffStacks > 0) {
+          statuses.appendChild(createStatusChip(
+            'buff',
+            `⚡ +${enemy.buffStacks * 2}`,
+            `Charged (+${enemy.buffStacks * 2}): Adds +${enemy.buffStacks * 2} bonus damage to attacks.`
+          ));
+        }
+
+        info.appendChild(statuses);
+      }
 
       div.appendChild(info);
 
       // Click handler for targeting
       div.addEventListener('click', () => {
+        clearOpenTooltips();
         if (onEnemyClick) onEnemyClick(enemy.uid);
       });
 
@@ -272,43 +363,126 @@ window.RSRender = (() => {
     });
   }
 
+  function createStatusChip(kind, text, tooltip) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = `enemy-status enemy-status--${kind}`;
+    chip.textContent = text;
+    chip.dataset.tooltip = tooltip;
+    chip.title = tooltip;
+    chip.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleTooltipPill(chip);
+    });
+    return chip;
+  }
+
+  function toggleTooltipPill(el) {
+    const wasOpen = el.classList.contains('rs-tooltip-open');
+    clearOpenTooltips();
+    if (!wasOpen) {
+      el.classList.add('rs-tooltip-open');
+    }
+  }
+
+  function clearOpenTooltips() {
+    document.querySelectorAll('.rs-tooltip-open').forEach(el => {
+      el.classList.remove('rs-tooltip-open');
+    });
+  }
+
   function formatIntent(intent, enemy) {
     const weakMod = enemy.weak > 0 ? 0.75 : 1;
     switch (intent.type) {
       case 'attack': {
-        const dmg = Math.round(intent.value * weakMod) + enemy.buffStacks * 2;
-        return { html: `<span class="intent-icon">⚔️</span> <span class="intent-val">${dmg}</span>` };
+        const base = Math.round(intent.value * weakMod);
+        const bonus = enemy.buffStacks * 2;
+        const dmg = base + bonus;
+        const notes = [];
+        if (enemy.weak > 0) notes.push('Weak -25%');
+        if (bonus > 0) notes.push(`+${bonus} Charge`);
+        const suffix = notes.length ? ` (${notes.join(', ')})` : '';
+        return {
+          html: `<span class="intent-icon">⚔️</span> <span class="intent-val">${dmg}</span>`,
+          heavy: dmg >= 14,
+          tooltip: `Attacking for ${dmg} damage${suffix}.`,
+        };
       }
       case 'defend':
-        return { html: `<span class="intent-icon">🛡</span> <span class="intent-val">${intent.value}</span>` };
+        return {
+          html: `<span class="intent-icon">🛡</span> <span class="intent-val">${intent.value}</span>`,
+          heavy: false,
+          tooltip: `Reinforcing shields for +${intent.value} Block.`,
+        };
       case 'buff':
-        return { html: `<span class="intent-icon">⬆️</span> <span class="intent-desc">${intent.desc || 'Buff'}</span>` };
+        return {
+          html: `<span class="intent-icon">⬆️</span> <span class="intent-desc">${intent.desc || 'Buff'}</span>`,
+          heavy: Boolean(enemy.boss),
+          tooltip: `${intent.desc || 'Charging'}: Gains +2 bonus damage on future attacks.`,
+        };
       case 'debuff':
-        return { html: `<span class="intent-icon">⬇️</span> <span class="intent-desc">${intent.desc || 'Debuff'}</span>` };
+        return {
+          html: `<span class="intent-icon">⬇️</span> <span class="intent-desc">${intent.desc || 'Debuff'}</span>`,
+          heavy: false,
+          tooltip: `${intent.desc || 'Jamming'}: Drains ${intent.value || 1} Energy next turn.`,
+        };
       default:
-        return { html: '❓' };
+        return { html: '❓', heavy: false, tooltip: 'Unknown signal intent.' };
     }
   }
 
-  function renderHand(onCardClick, selectedEnemyUid) {
+  function renderHand(onCardClick, getSelectedEnemyUid) {
     const s = RSEngine.getState();
     els.handArea.innerHTML = '';
 
     s.hand.forEach((card, idx) => {
+      const playable = card.cost <= s.energy;
       const cardEl = createCardElement(card, {
-        playable: card.cost <= s.energy,
+        playable,
         inHand: true,
         index: idx,
         total: s.hand.length,
       });
 
+      cardEl.dataset.uid = card.uid;
+      cardEl.dataset.index = String(idx);
+
+      cardEl.addEventListener('mouseenter', () => {
+        if (playable && window.RSAudio) RSAudio.playHover();
+        const targetUid = typeof getSelectedEnemyUid === 'function'
+          ? getSelectedEnemyUid()
+          : getSelectedEnemyUid;
+        previewCardTargets(card, playable, targetUid);
+      });
+
+      cardEl.addEventListener('mouseleave', clearTargetPreviews);
+
       cardEl.addEventListener('click', () => {
-        if (card.cost <= s.energy) {
-          onCardClick(card.uid, selectedEnemyUid);
-        }
+        clearTargetPreviews();
+        const targetUid = typeof getSelectedEnemyUid === 'function'
+          ? getSelectedEnemyUid()
+          : getSelectedEnemyUid;
+        onCardClick(card.uid, targetUid, cardEl);
       });
 
       els.handArea.appendChild(cardEl);
+    });
+  }
+
+  function previewCardTargets(card, playable, selectedEnemyUid) {
+    clearTargetPreviews();
+    if (!playable || !card || !card.effect) return;
+    if (card.effect.aoe) {
+      document.querySelectorAll('.enemy').forEach(el => el.classList.add('enemy--targeted-preview'));
+    } else if (RSEngine.cardNeedsTarget(card)) {
+      const targetEl = document.querySelector(`.enemy[data-uid="${selectedEnemyUid}"]`) || document.querySelector('.enemy');
+      if (targetEl) targetEl.classList.add('enemy--targeted-preview');
+    }
+  }
+
+  function clearTargetPreviews() {
+    document.querySelectorAll('.enemy--targeted-preview').forEach(el => {
+      el.classList.remove('enemy--targeted-preview');
     });
   }
 
@@ -318,6 +492,7 @@ window.RSRender = (() => {
     div.classList.add('card--' + card.type);
     div.classList.add('card--' + card.rarity);
     if (opts.playable) div.classList.add('card--playable');
+    else if (opts.inHand) div.classList.add('card--unplayable');
     if (opts.inHand) div.classList.add('card--in-hand');
 
     // Cost badge
@@ -325,6 +500,14 @@ window.RSRender = (() => {
     cost.className = 'card__cost';
     cost.textContent = card.cost;
     div.appendChild(cost);
+
+    // Hotkey badge (1-9)
+    if (opts.inHand && typeof opts.index === 'number' && opts.index < 9) {
+      const hotkey = document.createElement('div');
+      hotkey.className = 'card__hotkey';
+      hotkey.textContent = String(opts.index + 1);
+      div.appendChild(hotkey);
+    }
 
     // Card name
     const name = document.createElement('div');
@@ -360,19 +543,30 @@ window.RSRender = (() => {
     els.drawCount.textContent = s.drawPile.length;
     els.discardCount.textContent = s.discardPile.length;
 
-    // Probe status
-    const hpPct = Math.max(0, (s.hp / s.maxHp) * 100);
-    els.probeHpFill.style.width = hpPct + '%';
+    const isJammed = (s.energyDrainedThisTurn || 0) > 0;
+    els.combatEnergy.classList.toggle('combat-info__energy--jammed', isJammed);
+    if (els.energyJamBadge) {
+      els.energyJamBadge.style.display = isJammed ? '' : 'none';
+      els.energyJamBadge.title = `Signal jammed: -${s.energyDrainedThisTurn} Energy this turn`;
+    }
 
-    if (hpPct > 60) els.probeHpFill.className = 'probe-hp-fill';
-    else if (hpPct > 30) els.probeHpFill.className = 'probe-hp-fill probe-hp-fill--mid';
+    updateProbeStatus(s.hp, s.maxHp, s.block);
+  }
+
+  function updateProbeStatus(hp, maxHp, block) {
+    const pct = Math.max(0, (hp / Math.max(1, maxHp)) * 100);
+    els.probeHpFill.style.width = pct + '%';
+
+    if (pct > 60) els.probeHpFill.className = 'probe-hp-fill';
+    else if (pct > 30) els.probeHpFill.className = 'probe-hp-fill probe-hp-fill--mid';
     else els.probeHpFill.className = 'probe-hp-fill probe-hp-fill--low';
 
-    els.probeHpText.textContent = `${s.hp}/${s.maxHp}`;
+    els.probeHpText.textContent = `${hp}/${maxHp}`;
 
-    if (s.block > 0) {
+    if (block > 0) {
       els.probeBlock.style.display = '';
-      els.blockAmount.textContent = s.block;
+      els.probeBlock.title = 'Shield Block: Absorbs incoming damage this turn.';
+      els.blockAmount.textContent = block;
     } else {
       els.probeBlock.style.display = 'none';
     }
@@ -503,7 +697,7 @@ window.RSRender = (() => {
     els.vicCredits.textContent = s.totalCreditsEarned;
   }
 
-  // ─── Combat Animations ─────────────────────────────────────────
+  // ─── Combat Animations & Signal VFX ────────────────────────────
   function flashScreen(color, duration) {
     const flash = document.createElement('div');
     flash.className = 'screen-flash';
@@ -514,12 +708,16 @@ window.RSRender = (() => {
   }
 
   function shakeElement(el, intensity, duration) {
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
     el.classList.add('shake');
-    el.style.setProperty('--shake-intensity', intensity + 'px');
+    el.style.setProperty('--shake-intensity', (intensity || 4) + 'px');
     setTimeout(() => el.classList.remove('shake'), duration || 300);
   }
 
   function floatingText(parent, text, color) {
+    if (!parent) return;
     const span = document.createElement('span');
     span.className = 'floating-text';
     span.textContent = text;
@@ -528,8 +726,308 @@ window.RSRender = (() => {
     setTimeout(() => span.remove(), 1000);
   }
 
+  function getCombatPoint(el) {
+    if (!el || !els.combatContainer) return null;
+    const base = els.combatContainer.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (!base.width || !r.width) return null;
+    return {
+      cx: r.left + r.width / 2 - base.left,
+      cy: r.top + r.height / 2 - base.top,
+      top: r.top - base.top,
+      bottom: r.bottom - base.top,
+      width: r.width,
+      height: r.height,
+    };
+  }
+
+  function getEnemyRectMap() {
+    const map = {};
+    document.querySelectorAll('.enemy').forEach(el => {
+      const pt = getCombatPoint(el);
+      if (pt && el.dataset.uid) {
+        map[el.dataset.uid] = pt;
+      }
+    });
+    return map;
+  }
+
+  function spawnSignalBeam(from, to, style) {
+    if (!els.vfxSvg || !els.combatContainer || !from || !to) return;
+    const rect = els.combatContainer.getBoundingClientRect();
+    els.vfxSvg.setAttribute('viewBox', `0 0 ${Math.max(1, rect.width)} ${Math.max(1, rect.height)}`);
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const x1 = from.cx;
+    const y1 = from.cy;
+    const x2 = to.cx;
+    const y2 = to.cy;
+
+    if (style === 'emp') {
+      const ring = document.createElementNS(svgNS, 'circle');
+      ring.setAttribute('cx', x2);
+      ring.setAttribute('cy', y2);
+      ring.setAttribute('r', '14');
+      ring.setAttribute('class', 'vfx-ring vfx-ring--emp');
+      els.vfxSvg.appendChild(ring);
+      setTimeout(() => ring.remove(), 460);
+      return;
+    }
+
+    if (style === 'lightning') {
+      const pts = [];
+      const segments = 5;
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const jitter = (i === 0 || i === segments) ? 0 : (Math.random() - 0.5) * 34;
+        pts.push(`${(x1 + (x2 - x1) * t + jitter).toFixed(1)},${(y1 + (y2 - y1) * t + jitter * 0.4).toFixed(1)}`);
+      }
+      const poly = document.createElementNS(svgNS, 'polyline');
+      poly.setAttribute('points', pts.join(' '));
+      poly.setAttribute('class', 'vfx-beam vfx-beam--lightning');
+      els.vfxSvg.appendChild(poly);
+      setTimeout(() => poly.remove(), 340);
+      return;
+    }
+
+    if (style === 'jam' || style === 'enemy-debuff') {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const nx = -dy * 0.2;
+      const ny = dx * 0.2;
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', `M ${x1} ${y1} Q ${mx + nx} ${my + ny}, ${x2} ${y2}`);
+      path.setAttribute('class', 'vfx-beam vfx-beam--jam');
+      els.vfxSvg.appendChild(path);
+      setTimeout(() => path.remove(), 440);
+      return;
+    }
+
+    const cls = style === 'enemy-attack' ? 'vfx-beam vfx-beam--enemy' : 'vfx-beam vfx-beam--laser';
+    const glow = document.createElementNS(svgNS, 'line');
+    glow.setAttribute('x1', x1);
+    glow.setAttribute('y1', y1);
+    glow.setAttribute('x2', x2);
+    glow.setAttribute('y2', y2);
+    glow.setAttribute('class', cls + ' vfx-beam--glow');
+
+    const core = document.createElementNS(svgNS, 'line');
+    core.setAttribute('x1', x1);
+    core.setAttribute('y1', y1);
+    core.setAttribute('x2', x2);
+    core.setAttribute('y2', y2);
+    core.setAttribute('class', cls);
+
+    els.vfxSvg.appendChild(glow);
+    els.vfxSvg.appendChild(core);
+    setTimeout(() => {
+      glow.remove();
+      core.remove();
+    }, 340);
+  }
+
+  function spawnImpactBurst(x, y, color, count) {
+    if (!els.combatVfxLayer) return;
+    const total = count || 8;
+    for (let i = 0; i < total; i++) {
+      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.45;
+      const dist = 22 + Math.random() * 26;
+      const dot = document.createElement('span');
+      dot.className = 'vfx-spark';
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      dot.style.background = color || '#fb923c';
+      dot.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      dot.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(1) + 'px');
+      els.combatVfxLayer.appendChild(dot);
+      setTimeout(() => dot.remove(), 480);
+    }
+  }
+
+  function spawnProbePulse(color) {
+    if (!els.combatVfxLayer || !els.probeStatus) return;
+    const pt = getCombatPoint(els.probeStatus);
+    if (!pt) return;
+    const pulse = document.createElement('span');
+    pulse.className = 'vfx-probe-pulse';
+    pulse.style.left = pt.cx + 'px';
+    pulse.style.top = pt.cy + 'px';
+    pulse.style.borderColor = color || '#38bdf8';
+    els.combatVfxLayer.appendChild(pulse);
+    setTimeout(() => pulse.remove(), 520);
+  }
+
+  function spawnFloatingPopup(x, y, text, variant) {
+    if (!els.combatVfxLayer) return;
+    const span = document.createElement('span');
+    span.className = `floating-popup floating-popup--${variant || 'damage'}`;
+    span.textContent = text;
+    span.style.left = x + 'px';
+    span.style.top = y + 'px';
+    els.combatVfxLayer.appendChild(span);
+    setTimeout(() => span.remove(), 950);
+  }
+
+  function markEnemyHit(uid) {
+    const el = document.querySelector(`.enemy[data-uid="${uid}"]`);
+    if (!el) return;
+    el.classList.remove('enemy--hit');
+    void el.offsetWidth;
+    el.classList.add('enemy--hit');
+    shakeElement(el, 5, 220);
+    setTimeout(() => el.classList.remove('enemy--hit'), 260);
+  }
+
+  function markEnemyActing(uid) {
+    const el = document.querySelector(`.enemy[data-uid="${uid}"]`);
+    if (!el) return;
+    el.classList.remove('enemy--acting');
+    void el.offsetWidth;
+    el.classList.add('enemy--acting');
+    setTimeout(() => el.classList.remove('enemy--acting'), 360);
+  }
+
+  // ─── Modals (Deck Inspector & Shop Remove Card Picker) ──────────
+  function hasOpenModal() {
+    return Boolean(document.querySelector('#game-container .modal-overlay'));
+  }
+
+  function closeModals() {
+    document.querySelectorAll('#game-container .modal-overlay').forEach(m => m.remove());
+  }
+
+  function showDeckInspector(initialTab) {
+    closeModals();
+    const s = RSEngine.getState();
+    const inCombat = s.screen === 'combat';
+    let activeTab = initialTab || 'deck';
+    if (!inCombat && activeTab !== 'deck') activeTab = 'deck';
+
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay deck-inspector-modal';
+
+    const content = document.createElement('div');
+    content.className = 'modal-content deck-inspector-content';
+
+    const header = document.createElement('div');
+    header.className = 'inspector-header';
+
+    const title = document.createElement('h3');
+    title.className = 'modal-title';
+    title.textContent = 'Signal Deck Telemetry';
+    header.appendChild(title);
+
+    const closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.className = 'inspector-close';
+    closeX.setAttribute('aria-label', 'Close');
+    closeX.textContent = '×';
+    closeX.addEventListener('click', () => {
+      if (window.RSAudio) RSAudio.playClick();
+      modal.remove();
+    });
+    header.appendChild(closeX);
+    content.appendChild(header);
+
+    const tabs = document.createElement('div');
+    tabs.className = 'inspector-tabs';
+
+    const tabDefs = [{ id: 'deck', label: `Full Deck (${s.deck.length})` }];
+    if (inCombat) {
+      tabDefs.push({ id: 'draw', label: `Draw Pile (${s.drawPile.length})` });
+      tabDefs.push({ id: 'discard', label: `Discard (${s.discardPile.length})` });
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'inspector-meta';
+
+    const note = document.createElement('p');
+    note.className = 'inspector-note';
+
+    const cardGrid = document.createElement('div');
+    cardGrid.className = 'modal-cards';
+
+    const renderTab = tabId => {
+      activeTab = tabId;
+      tabs.querySelectorAll('.inspector-tab').forEach(btn => {
+        btn.classList.toggle('inspector-tab--active', btn.dataset.tab === tabId);
+      });
+
+      let list;
+      if (tabId === 'draw') {
+        list = [...s.drawPile].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+        note.style.display = '';
+        note.textContent = 'Draw pile order is randomized — shown sorted by cost.';
+      } else if (tabId === 'discard') {
+        list = [...s.discardPile];
+        note.style.display = 'none';
+      } else {
+        list = [...s.deck].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+        note.style.display = 'none';
+      }
+
+      const attacks = list.filter(c => c.type === 'attack').length;
+      const skills = list.filter(c => c.type === 'skill').length;
+      const avgCost = list.length
+        ? (list.reduce((sum, c) => sum + (c.cost || 0), 0) / list.length).toFixed(1)
+        : '0.0';
+      meta.textContent = `${list.length} cards · ${attacks} Attacks · ${skills} Skills · Avg Cost ${avgCost}⚡`;
+
+      cardGrid.innerHTML = '';
+      if (list.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'inspector-empty';
+        empty.textContent = 'No signals in this pile.';
+        cardGrid.appendChild(empty);
+      } else {
+        list.forEach(card => {
+          cardGrid.appendChild(createCardElement(card, { playable: false }));
+        });
+      }
+    };
+
+    tabDefs.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'inspector-tab';
+      btn.dataset.tab = t.id;
+      btn.textContent = t.label;
+      btn.addEventListener('click', () => {
+        if (window.RSAudio) RSAudio.playClick();
+        renderTab(t.id);
+      });
+      tabs.appendChild(btn);
+    });
+
+    content.appendChild(tabs);
+    content.appendChild(meta);
+    content.appendChild(note);
+    content.appendChild(cardGrid);
+
+    const footerBtn = document.createElement('button');
+    footerBtn.type = 'button';
+    footerBtn.className = 'btn btn--secondary btn--small';
+    footerBtn.textContent = 'Close (Esc)';
+    footerBtn.addEventListener('click', () => {
+      if (window.RSAudio) RSAudio.playClick();
+      modal.remove();
+    });
+    content.appendChild(footerBtn);
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.remove();
+    });
+
+    modal.appendChild(content);
+    document.getElementById('game-container').appendChild(modal);
+    renderTab(activeTab);
+  }
+
   // ─── Remove Card Picker (for shop) ─────────────────────────────
   function showRemoveCardPicker(cards, onPick) {
+    closeModals();
     const modal = document.createElement('div');
     modal.className = 'modal-overlay';
 
@@ -556,10 +1054,15 @@ window.RSRender = (() => {
     content.appendChild(cardGrid);
 
     const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
     cancelBtn.className = 'btn btn--secondary';
     cancelBtn.textContent = 'Cancel';
     cancelBtn.addEventListener('click', () => modal.remove());
     content.appendChild(cancelBtn);
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.remove();
+    });
 
     modal.appendChild(content);
     document.getElementById('game-container').appendChild(modal);
@@ -574,11 +1077,14 @@ window.RSRender = (() => {
   return {
     cacheRefs,
     showScreen,
+    renderTitleMeta,
+    updateMuteButton,
     updateHUD,
     renderMap,
     renderEnemies,
     renderHand,
     updateCombatInfo,
+    updateProbeStatus,
     renderReward,
     renderShop,
     renderEvent,
@@ -588,6 +1094,18 @@ window.RSRender = (() => {
     flashScreen,
     shakeElement,
     floatingText,
+    getCombatPoint,
+    getEnemyRectMap,
+    spawnSignalBeam,
+    spawnImpactBurst,
+    spawnProbePulse,
+    spawnFloatingPopup,
+    markEnemyHit,
+    markEnemyActing,
+    clearOpenTooltips,
+    hasOpenModal,
+    closeModals,
+    showDeckInspector,
     showRemoveCardPicker,
     createCardElement,
   };

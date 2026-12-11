@@ -3,12 +3,17 @@
    State machine, combat, map generation, deck
    ============================================ */
 
-/* global RSData */
+/* global RSData, window */
 
 window.RSEngine = (() => {
   'use strict';
 
   const { STARTER_CARDS, REWARD_POOL, ENEMIES, BOSSES, EVENTS, SECTOR_NAMES, NODE_TYPES } = RSData;
+
+  const RUN_SAVE_KEY = 'arcade.rogue-signal.run-save';
+  const CAREER_KEY = 'arcade.rogue-signal.career';
+  const ACTIVE_RUN_SCREENS = new Set(['map', 'combat', 'reward', 'shop', 'event']);
+  const TOTAL_UNIQUE_CARDS = new Set([...STARTER_CARDS, ...REWARD_POOL].map(c => c.id)).size;
 
   // ─── Game State ─────────────────────────────────────────────────
   let state = {};
@@ -36,10 +41,19 @@ window.RSEngine = (() => {
       // Combat
       energy: 0,
       maxEnergy: 3,
+      pendingEnergyDrain: 0,
+      energyDrainedThisTurn: 0,
       enemies: [],
       turnNumber: 0,
       cardsPlayedThisTurn: 0,
       combatReward: null,
+
+      // Transient screen payloads (persisted across reload)
+      rewardChoices: null,
+      currentShopData: null,
+      currentEvent: null,
+      eventResultText: null,
+      selectedEnemyUid: null,
 
       // Map
       maps: [],       // one per sector
@@ -54,12 +68,40 @@ window.RSEngine = (() => {
     }
     state.currentMap = state.maps[0];
 
+    STARTER_CARDS.forEach(c => recordCardDiscovered(c.id));
+
     return state;
   }
 
   // ─── UID Generator ──────────────────────────────────────────────
   let _uid = 0;
   function uid() { return 'c' + (++_uid) + '_' + Math.random().toString(36).slice(2, 6); }
+
+  function syncUidCounter(savedState) {
+    let maxSeen = _uid;
+    const scanUid = val => {
+      if (typeof val !== 'string') return;
+      const m = /^c(\d+)_/.exec(val);
+      if (m) {
+        const num = Number(m[1]);
+        if (num > maxSeen) maxSeen = num;
+      }
+    };
+    const scanArr = arr => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(item => item && scanUid(item.uid));
+    };
+    scanArr(savedState.deck);
+    scanArr(savedState.drawPile);
+    scanArr(savedState.hand);
+    scanArr(savedState.discardPile);
+    scanArr(savedState.enemies);
+    scanArr(savedState.rewardChoices);
+    if (savedState.currentShopData && Array.isArray(savedState.currentShopData.cards)) {
+      scanArr(savedState.currentShopData.cards);
+    }
+    _uid = maxSeen;
+  }
 
   // ─── Map Generation ─────────────────────────────────────────────
   function generateMap(sectorIndex) {
@@ -191,6 +233,12 @@ window.RSEngine = (() => {
     state.block = 0;
     state.turnNumber = 0;
     state.cardsPlayedThisTurn = 0;
+    state.pendingEnergyDrain = 0;
+    state.energyDrainedThisTurn = 0;
+    state.rewardChoices = null;
+    state.currentShopData = null;
+    state.currentEvent = null;
+    state.eventResultText = null;
 
     // Pick enemies based on sector and type
     if (nodeType === NODE_TYPES.BOSS) {
@@ -248,7 +296,10 @@ window.RSEngine = (() => {
 
   // ─── Turn Management ───────────────────────────────────────────
   function startTurn() {
-    state.energy = state.maxEnergy;
+    const drain = state.pendingEnergyDrain || 0;
+    state.energy = Math.max(1, state.maxEnergy - drain);
+    state.energyDrainedThisTurn = drain;
+    state.pendingEnergyDrain = 0;
     state.block = 0;
     state.cardsPlayedThisTurn = 0;
     state.turnNumber++;
@@ -259,27 +310,38 @@ window.RSEngine = (() => {
     }
 
     // Draw cards
-    drawCards(5);
+    return drawCards(5);
   }
 
   function drawCards(count) {
+    let drawn = 0;
     for (let i = 0; i < count; i++) {
       if (state.drawPile.length === 0) {
-        if (state.discardPile.length === 0) return; // no cards left
+        if (state.discardPile.length === 0) return drawn; // no cards left
         state.drawPile = shuffleArrayInPlace([...state.discardPile]);
         state.discardPile = [];
       }
       state.hand.push(state.drawPile.pop());
+      drawn++;
     }
+    return drawn;
   }
 
   // ─── Card Playing ───────────────────────────────────────────────
+  function cardNeedsTarget(card) {
+    if (!card || !card.effect) return false;
+    return Boolean((card.effect.damage && !card.effect.aoe && !card.effect.random) || card.effect.weak);
+  }
+
   function playCard(cardUid, targetEnemyUid) {
     const cardIdx = state.hand.findIndex(c => c.uid === cardUid);
     if (cardIdx === -1) return { success: false, msg: 'Card not in hand' };
 
     const card = state.hand[cardIdx];
     if (card.cost > state.energy) return { success: false, msg: 'Not enough energy' };
+
+    // Remove the played card from hand BEFORE resolving effects (fixes Power Cycle splice bug)
+    state.hand.splice(cardIdx, 1);
 
     // Spend energy
     state.energy -= card.cost;
@@ -288,22 +350,46 @@ window.RSEngine = (() => {
     // Resolve effects
     const result = resolveCardEffect(card, targetEnemyUid);
 
-    // Move card to discard (unless it was discardHand which handles itself)
-    state.hand.splice(cardIdx, 1);
+    // Move played card to discard after effect resolution
     state.discardPile.push(card);
 
     // Check if all enemies dead
     state.enemies = state.enemies.filter(e => e.hp > 0);
     if (state.enemies.length === 0) {
-      return { success: true, combatEnd: true, victory: true, ...result };
+      return { success: true, combatEnd: true, victory: true, card, ...result };
     }
 
-    return { success: true, ...result };
+    return { success: true, card, ...result };
   }
 
   function resolveCardEffect(card, targetEnemyUid) {
     const fx = card.effect;
-    const result = { damage: 0, block: 0, heal: 0, draw: 0, energy: 0 };
+    const result = {
+      damage: 0,
+      block: 0,
+      heal: 0,
+      draw: 0,
+      energy: 0,
+      weak: 0,
+      discarded: 0,
+      killedUids: [],
+      events: [],
+    };
+
+    const applyHit = (target, baseDmg) => {
+      const wasDead = target.hp <= 0;
+      const dmgRes = dealDamageToEnemy(target, baseDmg);
+      const killed = !wasDead && target.hp <= 0;
+      if (killed) result.killedUids.push(target.uid);
+      result.damage += dmgRes.actual;
+      result.events.push({
+        kind: 'damage',
+        targetUid: target.uid,
+        amount: dmgRes.actual,
+        blocked: dmgRes.absorbed,
+        killed,
+      });
+    };
 
     // --- Damage ---
     if (fx.damage) {
@@ -311,7 +397,7 @@ window.RSEngine = (() => {
       if (fx.aoe) {
         for (let h = 0; h < hits; h++) {
           for (const enemy of state.enemies) {
-            result.damage += dealDamageToEnemy(enemy, fx.damage);
+            if (enemy.hp > 0) applyHit(enemy, fx.damage);
           }
         }
       } else if (fx.random) {
@@ -319,16 +405,16 @@ window.RSEngine = (() => {
           const alive = state.enemies.filter(e => e.hp > 0);
           if (alive.length > 0) {
             const target = alive[Math.floor(Math.random() * alive.length)];
-            result.damage += dealDamageToEnemy(target, fx.damage);
+            applyHit(target, fx.damage);
           }
         }
       } else {
         // Single target
-        let target = state.enemies.find(e => e.uid === targetEnemyUid);
-        if (!target) target = state.enemies[0];
+        let target = state.enemies.find(e => e.uid === targetEnemyUid && e.hp > 0);
+        if (!target) target = state.enemies.find(e => e.hp > 0);
         if (target) {
           for (let h = 0; h < hits; h++) {
-            result.damage += dealDamageToEnemy(target, fx.damage);
+            if (target.hp > 0) applyHit(target, fx.damage);
           }
         }
       }
@@ -338,43 +424,59 @@ window.RSEngine = (() => {
     if (fx.block) {
       state.block += fx.block;
       result.block += fx.block;
+      result.events.push({ kind: 'block', amount: fx.block });
     }
     if (fx.blockPerCard) {
       const bonus = state.hand.length * fx.blockPerCard;
       state.block += bonus;
       result.block += bonus;
+      if (bonus > 0) {
+        result.events.push({ kind: 'block', amount: bonus });
+      }
     }
 
     // --- Heal ---
     if (fx.heal) {
+      const before = state.hp;
       state.hp = Math.min(state.maxHp, state.hp + fx.heal);
-      result.heal += fx.heal;
+      const gained = state.hp - before;
+      result.heal += gained;
+      result.events.push({ kind: 'heal', amount: gained });
     }
 
     // --- Energy ---
     if (fx.energy) {
       state.energy += fx.energy;
       result.energy += fx.energy;
+      result.events.push({ kind: 'energy', amount: fx.energy });
     }
 
     // --- Discard hand (Power Cycle) ---
     if (fx.discardHand) {
-      state.discardPile.push(...state.hand.filter(c => c.uid !== undefined)); // Exclude the card itself (already moved)
-      state.hand = [];
+      const discarded = state.hand.length;
+      if (discarded > 0) {
+        state.discardPile.push(...state.hand);
+        state.hand = [];
+      }
+      result.discarded = discarded;
+      result.events.push({ kind: 'discardHand', count: discarded });
     }
 
     // --- Draw ---
     if (fx.draw) {
-      drawCards(fx.draw);
-      result.draw += fx.draw;
+      const drawn = drawCards(fx.draw);
+      result.draw += drawn;
+      result.events.push({ kind: 'draw', count: drawn });
     }
 
     // --- Weak ---
     if (fx.weak) {
-      let target = state.enemies.find(e => e.uid === targetEnemyUid);
-      if (!target) target = state.enemies[0];
+      let target = state.enemies.find(e => e.uid === targetEnemyUid && e.hp > 0);
+      if (!target) target = state.enemies.find(e => e.hp > 0);
       if (target) {
         target.weak += fx.weak;
+        result.weak += fx.weak;
+        result.events.push({ kind: 'weak', targetUid: target.uid, amount: fx.weak });
       }
     }
 
@@ -383,14 +485,15 @@ window.RSEngine = (() => {
 
   function dealDamageToEnemy(enemy, baseDamage) {
     let actual = baseDamage;
+    let absorbed = 0;
     // Enemy block absorbs first
     if (enemy.block > 0) {
-      const absorbed = Math.min(enemy.block, actual);
+      absorbed = Math.min(enemy.block, actual);
       enemy.block -= absorbed;
       actual -= absorbed;
     }
     enemy.hp = Math.max(0, enemy.hp - actual);
-    return actual;
+    return { actual, absorbed };
   }
 
   // ─── Enemy Turn ─────────────────────────────────────────────────
@@ -401,7 +504,14 @@ window.RSEngine = (() => {
       if (enemy.hp <= 0) continue;
 
       const intent = enemy.intent;
-      const res = { enemy: enemy.name, type: intent.type, value: 0 };
+      const res = {
+        enemyUid: enemy.uid,
+        enemy: enemy.name,
+        type: intent.type,
+        value: 0,
+        actualDamage: 0,
+        blockedDamage: 0,
+      };
 
       // Apply weak: reduce damage by 25%
       const weakMod = enemy.weak > 0 ? 0.75 : 1;
@@ -412,14 +522,16 @@ window.RSEngine = (() => {
           // Buff scaling
           dmg += enemy.buffStacks * 2;
           // Apply to player's block first
+          let absorbed = 0;
           if (state.block > 0) {
-            const absorbed = Math.min(state.block, dmg);
+            absorbed = Math.min(state.block, dmg);
             state.block -= absorbed;
             dmg -= absorbed;
           }
           state.hp = Math.max(0, state.hp - dmg);
           res.value = intent.value;
           res.actualDamage = dmg;
+          res.blockedDamage = absorbed;
           break;
         }
         case 'defend':
@@ -431,12 +543,16 @@ window.RSEngine = (() => {
           res.desc = intent.desc;
           break;
         case 'debuff':
-          // Reduce player's max energy by 1 next turn (temporary)
-          state.maxEnergy = Math.max(1, state.maxEnergy - intent.value);
+          // Queue energy drain for player's upcoming turn
+          state.pendingEnergyDrain = (state.pendingEnergyDrain || 0) + intent.value;
           res.value = intent.value;
           res.desc = intent.desc || 'Debuff';
           break;
       }
+
+      res.probeHpAfter = state.hp;
+      res.probeBlockAfter = state.block;
+      res.enemyBlockAfter = enemy.block;
 
       // Tick weak
       if (enemy.weak > 0) enemy.weak--;
@@ -452,16 +568,13 @@ window.RSEngine = (() => {
     state.discardPile.push(...state.hand);
     state.hand = [];
 
-    // Restore max energy (debuffs are temporary 1-turn)
-    state.maxEnergy = 3;
-
     if (state.hp <= 0) {
       return { results, playerDead: true };
     }
 
     // Start new turn
-    startTurn();
-    return { results, playerDead: false };
+    const drawnCount = startTurn();
+    return { results, playerDead: false, drawnCount };
   }
 
   // ─── Combat Victory ────────────────────────────────────────────
@@ -510,6 +623,7 @@ window.RSEngine = (() => {
 
   function addCardToDeck(card) {
     state.deck.push({ ...card, uid: uid() });
+    if (card && card.id) recordCardDiscovered(card.id);
   }
 
   // ─── Sector Progression ─────────────────────────────────────────
@@ -645,6 +759,177 @@ window.RSEngine = (() => {
     return true;
   }
 
+  // ─── Guarded Storage (Run Save & Career Stats) ──────────────────
+  function safeGetItem(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function safeSetItem(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_e) {
+      // Ignore storage quota or private browsing errors
+    }
+  }
+
+  function safeRemoveItem(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (_e) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function saveRun(extra) {
+    if (!state || !ACTIVE_RUN_SCREENS.has(state.screen)) return false;
+    if (extra && typeof extra === 'object') {
+      Object.assign(state, extra);
+    }
+    const payload = {
+      version: 1,
+      savedAt: Date.now(),
+      ...state,
+      currentMap: undefined,
+      currentNode: undefined,
+      currentNodeId: state.currentNode ? state.currentNode.id : null,
+      visitedNodes: Array.from(state.visitedNodes || []),
+    };
+    safeSetItem(RUN_SAVE_KEY, JSON.stringify(payload));
+    return true;
+  }
+
+  function parseValidSave() {
+    const raw = safeGetItem(RUN_SAVE_KEY);
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      if (!data || data.version !== 1) return null;
+      if (!ACTIVE_RUN_SCREENS.has(data.screen)) return null;
+      if (!Array.isArray(data.maps) || data.maps.length !== 3) return null;
+      if (!Array.isArray(data.deck)) return null;
+      if (typeof data.sector !== 'number' || data.sector < 0 || data.sector >= 3) return null;
+      if (typeof data.hp !== 'number' || data.hp <= 0) return null;
+      return data;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function getSavedRunSummary() {
+    const data = parseValidSave();
+    if (!data) return null;
+    return {
+      sector: data.sector,
+      sectorName: SECTOR_NAMES[data.sector] || `Sector ${data.sector + 1}`,
+      hp: data.hp,
+      maxHp: data.maxHp || 50,
+      deckSize: data.deck.length,
+      nodesCleared: data.nodesCleared || 0,
+      screen: data.screen,
+      savedAt: data.savedAt || 0,
+    };
+  }
+
+  function loadSavedRun() {
+    const data = parseValidSave();
+    if (!data) return null;
+
+    const restored = {
+      ...data,
+      visitedNodes: new Set(Array.isArray(data.visitedNodes) ? data.visitedNodes : []),
+      currentMap: data.maps[data.sector],
+      currentNode: null,
+      pendingEnergyDrain: data.pendingEnergyDrain || 0,
+      energyDrainedThisTurn: data.energyDrainedThisTurn || 0,
+      rewardChoices: data.rewardChoices || null,
+      currentShopData: data.currentShopData || null,
+      currentEvent: data.currentEvent || null,
+      eventResultText: data.eventResultText || null,
+      selectedEnemyUid: data.selectedEnemyUid || null,
+    };
+
+    if (data.currentNodeId && restored.currentMap && Array.isArray(restored.currentMap.layers)) {
+      for (const layer of restored.currentMap.layers) {
+        const match = layer.find(n => n.id === data.currentNodeId);
+        if (match) {
+          restored.currentNode = match;
+          break;
+        }
+      }
+    }
+
+    syncUidCounter(restored);
+    state = restored;
+    return state;
+  }
+
+  function clearSavedRun() {
+    safeRemoveItem(RUN_SAVE_KEY);
+  }
+
+  function getCareer() {
+    const fallback = {
+      runs: 0,
+      wins: 0,
+      bestSector: 0,
+      totalNodesCleared: 0,
+      discoveredCards: [],
+    };
+    const raw = safeGetItem(CAREER_KEY);
+    if (!raw) return fallback;
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        runs: Number(parsed.runs) || 0,
+        wins: Number(parsed.wins) || 0,
+        bestSector: Number(parsed.bestSector) || 0,
+        totalNodesCleared: Number(parsed.totalNodesCleared) || 0,
+        discoveredCards: Array.isArray(parsed.discoveredCards) ? parsed.discoveredCards : [],
+      };
+    } catch (_e) {
+      return fallback;
+    }
+  }
+
+  function saveCareer(career) {
+    safeSetItem(CAREER_KEY, JSON.stringify(career));
+  }
+
+  function recordCardDiscovered(cardId) {
+    if (!cardId) return;
+    const career = getCareer();
+    if (!career.discoveredCards.includes(cardId)) {
+      career.discoveredCards.push(cardId);
+      saveCareer(career);
+    }
+  }
+
+  function recordRunEnd({ won, sector, nodesCleared }) {
+    const career = getCareer();
+    career.runs += 1;
+    if (won) career.wins += 1;
+    const sectorNum = Math.min(3, (Number(sector) || 0) + 1);
+    if (sectorNum > career.bestSector) career.bestSector = sectorNum;
+    career.totalNodesCleared += Number(nodesCleared) || 0;
+    if (state && Array.isArray(state.deck)) {
+      state.deck.forEach(c => {
+        if (c && c.id && !career.discoveredCards.includes(c.id)) {
+          career.discoveredCards.push(c.id);
+        }
+      });
+    }
+    saveCareer(career);
+    return career;
+  }
+
+  function getTotalUniqueCards() {
+    return TOTAL_UNIQUE_CARDS;
+  }
+
   // ─── Utilities ──────────────────────────────────────────────────
   function shuffleArrayInPlace(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -663,6 +948,7 @@ window.RSEngine = (() => {
     selectNode,
     startCombat,
     playCard,
+    cardNeedsTarget,
     enemyTurn,
     endCombat,
     addCardToDeck,
@@ -675,5 +961,13 @@ window.RSEngine = (() => {
     buyHeal,
     drawCards,
     generateRewardCards,
+    saveRun,
+    getSavedRunSummary,
+    loadSavedRun,
+    clearSavedRun,
+    getCareer,
+    recordCardDiscovered,
+    recordRunEnd,
+    getTotalUniqueCards,
   };
 })();
