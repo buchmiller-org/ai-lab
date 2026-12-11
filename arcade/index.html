@@ -11,7 +11,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="landing.css?v=8">
+  <link rel="stylesheet" href="landing.css?v=9">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
 </head>
@@ -940,20 +940,112 @@
         <!-- Tower Surge -->
         <a href="tower-surge/" class="game-card" id="card-tower-surge">
           <div class="game-card__thumb game-card__thumb--tower-surge">
-            <div class="ts-preview">
-              <div class="thumb-shape thumb-shape--ts-tower thumb-shape--ts-tower-1"></div>
-              <div class="thumb-shape thumb-shape--ts-tower thumb-shape--ts-tower-2"></div>
-              <div class="thumb-shape thumb-shape--ts-tower thumb-shape--ts-tower-3"></div>
-              <div class="thumb-shape thumb-shape--ts-shield"></div>
-              <div class="thumb-shape thumb-shape--ts-enemy thumb-shape--ts-enemy-1"></div>
-              <div class="thumb-shape thumb-shape--ts-enemy thumb-shape--ts-enemy-2"></div>
-              <div class="thumb-shape thumb-shape--ts-enemy thumb-shape--ts-enemy-3"></div>
-            </div>
+            <svg class="ts-thumb-svg" viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <radialGradient id="ts-core-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ef4444" stop-opacity="0.65" />
+                  <stop offset="60%" stop-color="#ef4444" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="ts-cryo-aura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+                  <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="ts-nova-blast" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f472b6" stop-opacity="0.55" />
+                  <stop offset="70%" stop-color="#a855f7" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Subtle tactical grid -->
+              <g stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1">
+                <line x1="30" y1="8" x2="30" y2="152" />
+                <line x1="60" y1="8" x2="60" y2="152" />
+                <line x1="90" y1="8" x2="90" y2="152" />
+                <line x1="120" y1="8" x2="120" y2="152" />
+                <line x1="150" y1="8" x2="150" y2="152" />
+                <line x1="180" y1="8" x2="180" y2="152" />
+                <line x1="210" y1="8" x2="210" y2="152" />
+                <line x1="8" y1="32" x2="232" y2="32" />
+                <line x1="8" y1="64" x2="232" y2="64" />
+                <line x1="8" y1="96" x2="232" y2="96" />
+                <line x1="8" y1="128" x2="232" y2="128" />
+              </g>
+
+              <!-- Serpentine neon enemy corridor -->
+              <polyline points="12,38 78,38 78,122 156,122 156,42 222,42" fill="none" stroke="#06d6a0" stroke-opacity="0.14" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline points="12,38 78,38 78,122 156,122 156,42 222,42" fill="none" stroke="#06d6a0" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline class="ts-path-flow" points="12,38 78,38 78,122 156,122 156,42 222,42" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.4" stroke-dasharray="5 9" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- SPAWN & CORE endpoints -->
+              <circle cx="18" cy="38" r="10" fill="#06d6a0" fill-opacity="0.2" stroke="#06d6a0" stroke-width="1.5" />
+              <circle cx="18" cy="38" r="4" fill="#06d6a0" />
+              <circle class="ts-core-pulse" cx="216" cy="42" r="18" fill="url(#ts-core-glow)" />
+              <circle cx="216" cy="42" r="10.5" fill="#ef4444" fill-opacity="0.28" stroke="#ef4444" stroke-width="1.8" />
+              <circle cx="216" cy="42" r="4.5" fill="#fca5a5" />
+
+              <!-- Cryo Tower Stasis Field (center-bottom) -->
+              <circle cx="116" cy="84" r="38" fill="url(#ts-cryo-aura)" />
+              <circle class="ts-cryo-ring" cx="116" cy="84" r="36" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="5 4" />
+
+              <!-- Nova AoE Shockwave Impact on path -->
+              <circle cx="156" cy="96" r="24" fill="url(#ts-nova-blast)" />
+              <circle class="ts-nova-ring" cx="156" cy="96" r="19" fill="none" stroke="#f472b6" stroke-opacity="0.75" stroke-width="1.5" />
+
+              <!-- Pulse Tower (Hexagon, top-left) + Laser Bolt -->
+              <g>
+                <line x1="48" y1="74" x2="75" y2="56" stroke="#06d6a0" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round" />
+                <line class="ts-beam-line" x1="48" y1="74" x2="75" y2="56" stroke="#a7f3d0" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" />
+                <polygon points="48,60 60,67 60,81 48,88 36,81 36,67" fill="#06d6a0" fill-opacity="0.9" stroke="#6ee7b7" stroke-width="1.2" />
+                <polygon points="48,68 53,71 53,77 48,80 43,77 43,71" fill="#0a0e1a" />
+                <line x1="48" y1="74" x2="62" y2="65" stroke="#06d6a0" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+
+              <!-- Spark Tower (Diamond, top-center) + Rapid Bolt -->
+              <g>
+                <line x1="116" y1="30" x2="151" y2="48" stroke="#facc15" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+                <line class="ts-beam-line" x1="116" y1="30" x2="151" y2="48" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" />
+                <polygon points="116,18 128,30 116,42 104,30" fill="#facc15" fill-opacity="0.92" stroke="#fef08a" stroke-width="1.1" />
+                <polygon points="116,24 122,30 116,36 110,30" fill="#0a0e1a" />
+                <line x1="116" y1="30" x2="129" y2="37" stroke="#facc15" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+
+              <!-- Cryo Tower (12-point Crystal, center) -->
+              <g>
+                <polygon points="116,69 120,77 129,76 123,84 129,92 120,91 116,99 112,91 103,92 109,84 103,76 112,77" fill="#38bdf8" fill-opacity="0.92" stroke="#bae6fd" stroke-width="1.1" />
+                <circle cx="116" cy="84" r="4.5" fill="#0a0e1a" stroke="#bae6fd" stroke-width="1.1" />
+                <circle cx="116" cy="84" r="2" fill="#ffffff" />
+              </g>
+
+              <!-- Nova Tower (Circle, bottom-right) + Mortar Arc -->
+              <g>
+                <line x1="194" y1="112" x2="162" y2="98" stroke="#f472b6" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" />
+                <line class="ts-beam-line" x1="194" y1="112" x2="162" y2="98" stroke="#fbcfe8" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round" />
+                <circle cx="194" cy="112" r="14.5" fill="none" stroke="#f472b6" stroke-opacity="0.45" stroke-width="1.4" />
+                <circle cx="194" cy="112" r="11" fill="#f472b6" fill-opacity="0.92" stroke="#f9a8d4" stroke-width="1.2" />
+                <circle cx="194" cy="112" r="5" fill="#0a0e1a" />
+                <line x1="194" y1="112" x2="180" y2="106" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+
+              <!-- Glitch, Swarm & Chilled Titan Enemies along the path -->
+              <!-- Glitch square near top turn -->
+              <rect x="71" y="50" width="14" height="14" rx="2" fill="#ef4444" stroke="#fca5a5" stroke-width="1" />
+              <!-- Chilled Swarm triangles inside Cryo field -->
+              <circle cx="96" cy="122" r="9" fill="none" stroke="#38bdf8" stroke-width="1.2" />
+              <polygon points="96,116 102,126 90,126" fill="#7dd3fc" stroke="#fb923c" stroke-width="1.2" />
+              <circle cx="122" cy="122" r="9" fill="none" stroke="#38bdf8" stroke-width="1.2" />
+              <polygon points="122,116 128,126 116,126" fill="#7dd3fc" stroke="#fb923c" stroke-width="1.2" />
+              <!-- Titan Boss octagon caught in Nova blast -->
+              <polygon points="156,85 164,88 167,96 164,104 156,107 148,104 145,96 148,88" fill="#d946ef" stroke="#f5d0fe" stroke-width="1.2" />
+              <!-- Phantom diamond approaching Core -->
+              <polygon points="184,34 191,42 184,50 177,42" fill="#a855f7" stroke="#e9d5ff" stroke-width="1" />
+            </svg>
           </div>
           <div class="game-card__body">
             <h2 class="game-card__title">Tower Surge</h2>
-            <p class="game-card__desc">Build and upgrade neon defense towers to hold off endless waves of glitch
-              enemies.</p>
+            <p class="game-card__desc">Deploy Pulse, Spark, Nova, and Cryo neon towers across 3 tactical sectors to hold off glitch waves.</p>
             <span class="game-card__cta">Play <span class="game-card__cta-arrow">→</span></span>
           </div>
         </a>

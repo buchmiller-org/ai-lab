@@ -21,6 +21,7 @@ window.TS = window.TS || {};
     } else if (n <= 6) {
       groups.push({ type: 'glitch', count: 3 + n, interval: 0.8, hpMult: 1 + (n - 1) * 0.2, speedMult: 1 + (n - 3) * 0.05 });
       groups.push({ type: 'swarm', count: n * 2, interval: 0.4, hpMult: 1 + (n - 1) * 0.15, speedMult: 1 });
+      if (n % 5 === 0) groups.push({ type: 'titan', count: 1, interval: 2.0, hpMult: 1.35, speedMult: 1 });
     } else if (n <= 10) {
       groups.push({ type: 'glitch', count: 5 + n, interval: 0.7, hpMult: 1 + (n - 1) * 0.25, speedMult: 1.1 });
       if (n >= 8) groups.push({ type: 'phantom', count: 2 + Math.floor((n - 7) * 1.5), interval: 1.2, hpMult: 1 + (n - 1) * 0.2, speedMult: 1 });
@@ -33,6 +34,40 @@ window.TS = window.TS || {};
       if (n % 5 === 0) groups.push({ type: 'titan', count: 1 + Math.floor(s / 5), interval: 2.5, hpMult: 1.5 + s * 0.4, speedMult: 1 + s * 0.02 });
     }
     return { waveNum: n, groups: groups };
+  }
+
+  /** Build concise preview metadata for the upcoming wave button. */
+  function getWavePreview(n) {
+    var def = getWaveDefinition(n);
+    var counts = { glitch: 0, swarm: 0, phantom: 0, titan: 0 };
+    var totalCount = 0;
+
+    for (var i = 0; i < def.groups.length; i++) {
+      var g = def.groups[i];
+      counts[g.type] = (counts[g.type] || 0) + g.count;
+      totalCount += g.count;
+    }
+
+    var chips = [];
+    if (counts.titan > 0) chips.push({ label: 'Boss', cls: 'boss' });
+    if (counts.swarm > 0 || counts.phantom > 0) {
+      chips.push({ label: counts.phantom > 0 && counts.swarm === 0 ? 'Phantom' : 'Fast', cls: 'fast' });
+    }
+    if (chips.length === 0) chips.push({ label: 'Glitch', cls: 'glitch' });
+
+    var parts = [];
+    if (counts.glitch) parts.push(counts.glitch + ' Glitch');
+    if (counts.swarm) parts.push(counts.swarm + ' Swarm');
+    if (counts.phantom) parts.push(counts.phantom + ' Phantom');
+    if (counts.titan) parts.push(counts.titan + ' Titan');
+
+    return {
+      waveNum: n,
+      totalCount: totalCount,
+      hasBoss: counts.titan > 0,
+      chips: chips.slice(0, 2),
+      summary: 'Wave ' + n + ': ' + parts.join(' · ')
+    };
   }
 
   /** Manages spawning enemies for the current wave. */
@@ -59,7 +94,7 @@ window.TS = window.TS || {};
   WaveManager.prototype.update = function (dt, enemies, pathSegments) {
     if (!this.spawning) return;
     this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0 && this.groupIdx < this.waveDef.groups.length) {
+    while (this.spawning && this.spawnTimer <= 0 && this.groupIdx < this.waveDef.groups.length) {
       var g = this.waveDef.groups[this.groupIdx];
       var t = ENEMY_TEMPLATES[g.type];
       var enemy = new TS.Entities.Enemy(
@@ -76,9 +111,9 @@ window.TS = window.TS || {};
       if (this.spawnedInGroup >= g.count) {
         this.groupIdx++;
         this.spawnedInGroup = 0;
-        this.spawnTimer = this.groupIdx < this.waveDef.groups.length ? 1.0 : 0;
+        this.spawnTimer += this.groupIdx < this.waveDef.groups.length ? 1.0 : 0;
       } else {
-        this.spawnTimer = g.interval;
+        this.spawnTimer += g.interval;
       }
       if (this.groupIdx >= this.waveDef.groups.length) this.spawning = false;
     }
@@ -93,6 +128,7 @@ window.TS = window.TS || {};
   TS.Waves = {
     ENEMY_TEMPLATES: ENEMY_TEMPLATES,
     getWaveDefinition: getWaveDefinition,
+    getWavePreview: getWavePreview,
     WaveManager: WaveManager
   };
 })();
