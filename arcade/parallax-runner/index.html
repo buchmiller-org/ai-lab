@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <meta name="description"
-    content="Parallax Runner — an endless runner where you switch between layered parallax worlds mid-jump. Play free in your browser.">
+    content="Parallax Runner — switch between 3 neon parallax planes mid-jump, dodge hazards, and chain Sync Shards. Play free in your browser.">
   <title>Parallax Runner — Arcade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 
 <body>
@@ -29,12 +29,18 @@
     <header class="arcade-header">
       <a href="../" class="back-link" id="back-link">← Back to Arcade</a>
       <h1 class="arcade-header__title arcade-header__title--gradient title-pr">Parallax Runner</h1>
+      <div class="arcade-header__right">
+        <button type="button" class="mute-btn" id="btn-mute" title="Toggle sound (M)" aria-pressed="false" aria-label="Toggle sound">🔊 SFX</button>
+      </div>
     </header>
 
     <!-- HUD -->
     <div class="hud">
       <span class="hud__score" id="hud-score">Score: 0</span>
-      <span class="hud__layer" id="hud-layer">Layer: MID</span>
+      <div class="hud__meta">
+        <span class="hud__layer" id="hud-layer">Layer: MID</span>
+        <span class="hud__sync" id="hud-sync">×1</span>
+      </div>
       <span class="hud__high" id="hud-high">Best: 0</span>
     </div>
 
@@ -46,18 +52,30 @@
       <div class="overlay overlay--visible" id="overlay-start">
         <div class="overlay__bg"></div>
         <div class="overlay__content">
-          <h1 class="overlay__title">Parallax Runner</h1>
-          <div class="overlay__layer-art">
+          <h2 class="overlay__title">Parallax Runner</h2>
+          <div class="overlay__layer-art" aria-hidden="true">
             <div class="layer-bar layer-bar--bg"></div>
             <div class="layer-bar layer-bar--mid"></div>
             <div class="layer-bar layer-bar--fg"></div>
           </div>
-          <p class="overlay__subtitle">Switch between layers to dodge obstacles</p>
+          <p class="overlay__subtitle">Switch planes mid-jump · Chain Sync Shards</p>
           <div class="overlay__controls">
             <span class="control-hint"><kbd>Space</kbd> Jump</span>
-            <span class="control-hint"><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> Switch Layer</span>
+            <span class="control-hint"><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> Switch Plane</span>
+            <span class="control-hint"><kbd>P</kbd> Pause</span>
+            <span class="control-hint"><kbd>M</kbd> Mute</span>
           </div>
           <p class="overlay__prompt">Press any key or tap to start</p>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay overlay--hidden" id="overlay-pause">
+        <div class="overlay__bg"></div>
+        <div class="overlay__content">
+          <h2 class="overlay__title">Paused</h2>
+          <p class="overlay__subtitle">Parallax planes frozen</p>
+          <p class="overlay__prompt">Press P or tap to resume</p>
         </div>
       </div>
 
@@ -69,26 +87,44 @@
           <p class="overlay__final-label">Score</p>
           <div class="overlay__final-score" id="final-score">0</div>
           <div class="overlay__high-score" id="final-high">Best: 0</div>
-          <div class="overlay__new-best overlay--hidden" id="new-best" style="display:none">★ New Best! ★</div>
+          <div class="overlay__stats">
+            <span id="final-shards">Shards: 0</span>
+            <span id="final-chain">Best Sync: ×1</span>
+          </div>
+          <div class="overlay__new-best overlay--hidden" id="new-best">★ New Best! ★</div>
           <div class="overlay__controls">
             <span class="control-hint"><kbd>Space</kbd> Jump</span>
-            <span class="control-hint"><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> Switch Layer</span>
+            <span class="control-hint"><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> Switch Plane</span>
           </div>
           <p class="overlay__prompt">Press any key or tap to play again</p>
         </div>
       </div>
     </div>
 
-    <!-- Controls reminder -->
-    <div class="controls-bar">
+    <!-- Mobile Touch Controls -->
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="mobile-controls__row">
+        <button type="button" class="mobile-btn mobile-btn--far" data-action="up" aria-label="Shift Deeper (Far Layer)">▲ Deeper</button>
+        <button type="button" class="mobile-btn mobile-btn--jump" data-action="jump" aria-label="Jump">Jump</button>
+        <button type="button" class="mobile-btn mobile-btn--near" data-action="down" aria-label="Shift Closer (Near Layer)">▼ Closer</button>
+      </div>
+    </div>
+
+    <!-- Controls reminder (desktop) -->
+    <div class="controls-bar" id="controls-bar">
       <span class="controls-bar__hint"><kbd>Space</kbd> Jump</span>
       <span class="controls-bar__sep">·</span>
-      <span class="controls-bar__hint"><kbd>↑</kbd> <kbd>↓</kbd> Switch Layer</span>
+      <span class="controls-bar__hint"><kbd>W</kbd> <kbd>S</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> Switch Layer</span>
+      <span class="controls-bar__sep">·</span>
+      <span class="controls-bar__hint"><kbd>P</kbd> Pause</span>
+      <span class="controls-bar__sep">·</span>
+      <span class="controls-bar__hint"><kbd>M</kbd> Mute</span>
     </div>
 
   </div>
 
-  <script src="game.js"></script>
+  <script src="audio.js?v=1"></script>
+  <script src="game.js?v=3"></script>
 
 </body>
 

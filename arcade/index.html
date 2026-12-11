@@ -11,7 +11,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="landing.css?v=5">
+  <link rel="stylesheet" href="landing.css?v=6">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
 </head>
@@ -456,18 +456,139 @@
         <!-- Parallax Runner -->
         <a href="parallax-runner/" class="game-card" id="card-parallax-runner">
           <div class="game-card__thumb game-card__thumb--parallax">
-            <!-- Three parallax layer bars -->
-            <div class="thumb-shape thumb-shape--pr-layer thumb-shape--pr-far"></div>
-            <div class="thumb-shape thumb-shape--pr-layer thumb-shape--pr-mid"></div>
-            <div class="thumb-shape thumb-shape--pr-layer thumb-shape--pr-near"></div>
-            <!-- Runner figure -->
-            <div class="thumb-shape thumb-shape--pr-runner"></div>
-            <!-- Ground line -->
-            <div class="thumb-shape thumb-shape--pr-ground"></div>
+            <svg class="pr-thumb-svg" viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <radialGradient id="pr-moon-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45" />
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#050810" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="pr-zoom-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f472b6" />
+                  <stop offset="60%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#06d6a0" />
+                </linearGradient>
+                <linearGradient id="pr-barrier-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#facc15" />
+                  <stop offset="30%" stop-color="#f472b6" />
+                  <stop offset="100%" stop-color="#7e22ce" />
+                </linearGradient>
+              </defs>
+
+              <!-- Night sky horizon moon & twinkling stars -->
+              <circle cx="186" cy="38" r="36" fill="url(#pr-moon-glow)" />
+              <circle cx="186" cy="38" r="13" fill="#d8b4fe" fill-opacity="0.18" />
+              <g fill="#e2e8f0">
+                <circle cx="28" cy="22" r="1.1" fill-opacity="0.7" />
+                <circle cx="64" cy="15" r="0.9" fill-opacity="0.55" />
+                <circle cx="102" cy="28" r="1.2" fill-opacity="0.75" />
+                <circle cx="144" cy="18" r="0.9" fill-opacity="0.5" />
+                <circle cx="218" cy="24" r="1.1" fill-opacity="0.65" />
+              </g>
+
+              <!-- FAR Plane (Violet #a855f7) -->
+              <g>
+                <!-- Distant skyline -->
+                <g fill="#121631" fill-opacity="0.72">
+                  <rect x="14" y="48" width="22" height="36" />
+                  <rect x="40" y="38" width="26" height="46" />
+                  <rect x="74" y="54" width="18" height="30" />
+                  <rect x="108" y="42" width="28" height="42" />
+                  <rect x="150" y="50" width="24" height="34" />
+                  <rect x="196" y="40" width="28" height="44" />
+                </g>
+                <g fill="#a855f7" fill-opacity="0.6">
+                  <rect x="14" y="48" width="22" height="1.5" />
+                  <rect x="40" y="38" width="26" height="1.5" />
+                  <rect x="108" y="42" width="28" height="1.5" />
+                  <rect x="196" y="40" width="28" height="1.5" />
+                </g>
+                <!-- FAR track rail -->
+                <line x1="0" y1="84" x2="240" y2="84" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.4" />
+                <!-- FAR tall barrier pylon -->
+                <rect x="164" y="48" width="10" height="36" rx="1.5" fill="#1e1b4b" stroke="#a855f7" stroke-opacity="0.75" stroke-width="1.1" />
+                <rect x="163" y="48" width="12" height="2.5" fill="#facc15" fill-opacity="0.8" />
+              </g>
+
+              <!-- MID Plane (Neon Pink #f472b6) -->
+              <g>
+                <!-- Midground buildings -->
+                <g fill="#161b38" fill-opacity="0.75">
+                  <rect x="8" y="76" width="28" height="34" />
+                  <rect x="84" y="68" width="32" height="42" />
+                  <rect x="180" y="72" width="34" height="38" />
+                </g>
+                <g fill="#f472b6" fill-opacity="0.65">
+                  <rect x="8" y="76" width="28" height="1.8" />
+                  <rect x="84" y="68" width="32" height="1.8" />
+                  <rect x="180" y="72" width="34" height="1.8" />
+                </g>
+                <!-- MID track rail -->
+                <line x1="0" y1="110" x2="240" y2="110" stroke="#f472b6" stroke-opacity="0.8" stroke-width="1.8" />
+                <!-- MID hazard barrier block -->
+                <rect x="122" y="70" width="14" height="40" rx="2" fill="#1a102c" stroke="#f472b6" stroke-width="1.3" />
+                <rect x="121" y="70" width="16" height="3" fill="url(#pr-barrier-grad)" />
+                <line x1="125" y1="81" x2="133" y2="81" stroke="#f43f5e" stroke-width="1.8" />
+                <line x1="125" y1="90" x2="133" y2="90" stroke="#f43f5e" stroke-width="1.8" />
+                <line x1="125" y1="99" x2="133" y2="99" stroke="#f43f5e" stroke-width="1.8" />
+              </g>
+
+              <!-- NEAR Plane (Emerald-Cyan #06d6a0) -->
+              <g>
+                <!-- NEAR dark deck & bright rail -->
+                <rect x="0" y="138" width="240" height="22" fill="#050b16" fill-opacity="0.88" />
+                <line x1="0" y1="138" x2="240" y2="138" stroke="#06d6a0" stroke-width="2.2" />
+                <!-- Perspective track dashes -->
+                <g stroke="#67e8f9" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round">
+                  <line x1="26" y1="143" x2="16" y2="151" />
+                  <line x1="78" y1="143" x2="68" y2="151" />
+                  <line x1="130" y1="143" x2="120" y2="151" />
+                  <line x1="182" y1="143" x2="172" y2="151" />
+                  <line x1="230" y1="143" x2="220" y2="151" />
+                </g>
+                <!-- NEAR neon spike -->
+                <polygon points="186,138 198,108 210,138" fill="#06d6a0" />
+                <polygon points="198,112 198,137 191,137" fill="#ffffff" fill-opacity="0.28" />
+              </g>
+
+              <!-- Z-Depth Zoom Ribbon & Ghost Afterimages (MID -> NEAR mid-jump) -->
+              <path d="M 52 84 Q 76 64, 102 96" fill="none" stroke="url(#pr-zoom-grad)" stroke-opacity="0.26" stroke-width="7" stroke-linecap="round" />
+              <path class="pr-zoom-ribbon" d="M 52 84 Q 76 64, 102 96" fill="none" stroke="url(#pr-zoom-grad)" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />
+
+              <!-- 2 fading ghost afterimages -->
+              <rect x="46" y="75" width="12" height="17" rx="2" fill="#f472b6" fill-opacity="0.28" />
+              <rect x="69" y="70" width="14" height="20" rx="2" fill="#38bdf8" fill-opacity="0.38" />
+
+              <!-- Glowing Cyber-Runner hero mid-jump shifting toward NEAR -->
+              <g class="pr-runner-hero">
+                <!-- Flowing energy scarf -->
+                <path d="M 96 86 Q 85 83, 76 89" fill="none" stroke="#67e8f9" stroke-width="2.6" stroke-linecap="round" />
+                <!-- Stride legs -->
+                <line x1="100" y1="104" x2="94" y2="112" stroke="#06d6a0" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="106" y1="104" x2="113" y2="111" stroke="#06d6a0" stroke-width="2.8" stroke-linecap="round" />
+                <!-- Torso & visor -->
+                <rect x="94" y="81" width="17" height="23" rx="3" fill="#06d6a0" stroke="#a7f3d0" stroke-width="0.9" />
+                <rect x="96.5" y="83.5" width="12" height="17" rx="1.5" fill="#07121c" fill-opacity="0.45" />
+                <rect x="104.5" y="86.5" width="4.5" height="3.2" rx="0.8" fill="#ffffff" />
+              </g>
+
+              <!-- Sync Shards (cyan + apex golden Phase-Sync diamond) -->
+              <g class="pr-shard-pulse">
+                <circle cx="152" cy="86" r="11" fill="none" stroke="#facc15" stroke-opacity="0.55" stroke-width="1.2" />
+                <polygon points="152,78 158,86 152,94 146,86" fill="#facc15" />
+                <circle cx="152" cy="86" r="2" fill="#ffffff" />
+              </g>
+              <polygon points="172,104 176.5,110 172,116 167.5,110" fill="#38bdf8" />
+              <circle cx="172" cy="110" r="1.4" fill="#ffffff" />
+
+              <!-- Subtle foreground parallax silhouette girder -->
+              <rect x="218" y="128" width="16" height="32" fill="#02040a" fill-opacity="0.65" />
+              <rect x="218" y="128" width="16" height="1.5" fill="#06d6a0" fill-opacity="0.35" />
+            </svg>
           </div>
           <div class="game-card__body">
             <h2 class="game-card__title">Parallax Runner</h2>
-            <p class="game-card__desc">Endless runner with layered parallax worlds you can switch between mid-jump.</p>
+            <p class="game-card__desc">Switch between 3 neon parallax planes mid-jump and chain Sync Shards.</p>
             <span class="game-card__cta">Play <span class="game-card__cta-arrow">→</span></span>
           </div>
         </a>

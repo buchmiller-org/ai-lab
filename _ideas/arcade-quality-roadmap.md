@@ -70,7 +70,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`grid-lock`](../arcade/grid-lock/index.html) | Sliding-Block Escape Puzzle (DOM board + overlays) | Fixed completion crash, row-3 Exit Gate + escape sparks, tactile drag detents/bumps, Undo + keyboard play, 20 BFS-verified levels w/ Grid Pillars & mechanical audio | ✅ Complete |
 | **Done** | [`bit-breaker`](../arcade/bit-breaker/index.html) | Coin-Op Brick Breaker (Instant canvas overlay) | Fixed `1/60` sub-stepped HiDPI engine, normalized paddle bounce, touch-drag controls, 10 stages (armored/explosive/bumper bricks), 6 power-up capsules, pentatonic `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`gravity-drop`](../arcade/gravity-drop/index.html) | Endless Vertical Dodger (Instant canvas overlay) | Fixed `1/60` HiDPI engine, Gravity Shear Streams, Singularity/Repulsor Cores, Sliding Phase Gates, Polarity Inverters, Risk-Dive/Graze `×5` multiplier, velocity-reactive `audio.js`, and SVG card art | ✅ Complete |
-| **Tier 2** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Uncoordinated per-layer spawning creates impossible 3-lane walls; frame-rate dependent; unguarded `localStorage`; needs fair wave director, depth-of-field visuals, touch buttons & plane-filtered audio | Pending (2 sessions) |
+| **Done** | [`parallax-runner`](../arcade/parallax-runner/index.html) | 3-Plane Endless Runner (Instant canvas overlay) | Fixed `1/60` HiDPI engine, fair Sector Director, Sync Shards & Phase Sync `×5` multiplier, depth-of-field trails, mobile touch buttons, Z-depth-filtered `audio.js`, and SVG card art | ✅ Complete |
 | **Tier 2** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Progressive Labyrinth Climb (In-canvas screens) | Redraws all static walls + `shadowBlur` every frame; no live HUD; 1-cell-per-swipe touch tedium; needs offscreen wall cache, corridor glide, sonar ping, key-gates & cavern audio | Pending (2 sessions) |
 | **Tier 3** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | **Card bug:** `playCard()` resolves `Power Cycle` *before* removing card from `hand`; no `localStorage` run-save; no Draw/Discard pile viewer; needs combat VFX & radio-synth audio | Pending (2 sessions) |
 | **Tier 3** | [`tower-surge`](../arcade/tower-surge/index.html) | Tactical Wave Defense (HUD + build bar + inspector) | `"Resume Campaign"` hides `"New Game"` completely; 1 hardcoded map; fixed non-HiDPI canvas; no `2×` speed or target priority; needs Cryo slow tower, 3 maps & turret audio | Pending (2 sessions) |
@@ -225,8 +225,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.parallax-runner.high-score` (wrapped in `try...catch`), `arcade.parallax-runner.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Build fair cross-layer wave spawner + Sync Shards, convert jump/scroll physics to fixed `1/60` timestep, guard `localStorage`, and add responsive mobile touch controls.
-- [ ] **Session 2:** Upgrade HiDPI depth-of-field renderer & plane-shift zoom trails, add Z-depth-filtered `audio.js` + mute button, and create custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Build fair cross-layer wave spawner + Sync Shards, convert jump/scroll physics to fixed `1/60` timestep, guard `localStorage`, and add responsive mobile touch controls.
+- [x] **Session 2:** Upgrade HiDPI depth-of-field renderer & plane-shift zoom trails, add Z-depth-filtered `audio.js` + mute button, and create custom `240×160` SVG card thumbnail.
 
 ---
 
