@@ -74,7 +74,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`pixel-maze`](../arcade/pixel-maze/index.html) | Progressive Labyrinth Climb (In-canvas screens) | Offscreen HiDPI wall cache + twilight fog (Lv3+), live HUD, Ariadne breadcrumbs, smooth key-hold & corridor-gliding touch, Sonar Pulse, Data Keycards & Laser Gates, Warp Vents, cavern `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | Fixed `Power Cycle` hand-splice & enemy debuff bugs, Deck/Draw/Discard inspector modal, `1–9`/`E`/`D`/`M` shortcuts, guarded mid-run auto-save + career stats, SVG beam VFX & popups, radio `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`tower-surge`](../arcade/tower-surge/index.html) | Tactical Wave Defense (HUD + build bar + inspector) | Resume vs New Operation w/ 3 Sector Maps, HiDPI `1/60` simulation, `1×/2×` speed & Auto-Send, `First/Strong/Close` target priority, Cryo Stasis Tower (`4`), next-wave preview, turret `audio.js`, and SVG card art | ✅ Complete |
-| **Tier 3** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Bullet-Hell Survival (Instant arena launch) | Arena size equals raw viewport pixels (breaks fairness); WASD fights mouse lerp; passive dodging only; needs fixed logical arena + HiDPI, graze-charged EMP/Dash & threat telegraphs | Pending (2 sessions) |
+| **Done** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Bullet-Hell Survival (Instant arena launch) | Fixed `900×650` HiDPI `1/60` arena, decoupled WASD/pointer steering, Graze-charged Phase Dash / EMP, Gravity Mines & Comet Lance telegraphs, thruster/graze `audio.js`, and SVG card art | ✅ Complete |
 | **Tier 3** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Alien Pattern Cryptograph (Console screen flow) | 1 mistake = instant Game Over with zero answer reveal; `setInterval` timer; no `1–9` keys; silent despite memory gameplay begging for tonal glyph melodies | Pending (2 sessions) |
 | **Tier 3** | [`asteroid-miner`](../arcade/asteroid-miner/index.html) | Idle / Active Space Miner (Zero-menu dashboard) | Duplicate `click`+`touchstart` listeners; no offline progress, no prestige loop, no Reset Save; needs unified `pointerdown`, drill heat combo, drifting comets & crunch/laser audio | Pending (2 sessions) |
 
@@ -321,8 +321,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.starfield-survivor.high-score` (guarded `try...catch`), `arcade.starfield-survivor.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Standardize fixed logical arena + HiDPI scaling, decouple keyboard vs pointer steering, guard `localStorage`, and add Graze-Charged Phase Dash / EMP + perimeter threat telegraphs.
-- [ ] **Session 2:** Build procedural `audio.js` (graze sparks, thruster hum, EMP boom) + header mute button, ship afterimage/thruster VFX polish, and custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Standardize fixed logical arena + HiDPI scaling, decouple keyboard vs pointer steering, guard `localStorage`, and add Graze-Charged Phase Dash / EMP + perimeter threat telegraphs.
+- [x] **Session 2:** Build procedural `audio.js` (graze sparks, thruster hum, EMP boom) + header mute button, ship afterimage/thruster VFX polish, and custom `240×160` SVG card thumbnail.
 
 ---
 
