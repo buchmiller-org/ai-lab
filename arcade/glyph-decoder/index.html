@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 
 <body>
@@ -29,6 +29,9 @@
     <header class="arcade-header">
       <a href="../" class="back-link" id="back-link">← Back to Arcade</a>
       <h1 class="arcade-header__title arcade-header__title--gradient title-gd2">Glyph Decoder</h1>
+      <div class="arcade-header__right">
+        <button type="button" class="mute-btn" id="btn-mute" title="Toggle sound (M)" aria-pressed="false" aria-label="Toggle sound">🔊 SFX</button>
+      </div>
     </header>
 
     <!-- HUD -->
@@ -68,16 +71,30 @@
           </div>
           <h2 class="overlay__title">Glyph Decoder</h2>
           <p class="overlay__subtitle">Alien transmissions intercepted.<br>Decode the symbol patterns before the signal fades.</p>
-          <button class="btn btn--primary" id="btn-start">Begin Decoding</button>
+          <button type="button" class="btn btn--primary" id="btn-start">Begin Decoding</button>
           <div class="title-hints">
-            <span class="control-hint">Match the pattern</span>
-            <span class="control-hint">Beat the clock</span>
+            <span class="control-hint">1–9 Keys / Click</span>
+            <span class="control-hint">Listen to the Motif</span>
+            <span class="control-hint">R Re-Ping · M Mute</span>
           </div>
         </div>
       </div>
 
       <!-- Gameplay Screen -->
       <div class="screen" id="screen-game">
+        <!-- Console Status Bar: Signal Integrity + Countdown -->
+        <div class="console-status" id="console-status">
+          <div class="integrity-group">
+            <span class="integrity-label">SIGNAL INTEGRITY</span>
+            <div class="integrity-bars" id="integrity-bars" aria-label="Signal Integrity">
+              <span class="integrity-bar" id="integrity-bar-1"></span>
+              <span class="integrity-bar" id="integrity-bar-2"></span>
+              <span class="integrity-bar" id="integrity-bar-3"></span>
+            </div>
+          </div>
+          <span class="timer-readout" id="timer-readout">LOCK</span>
+        </div>
+
         <!-- Timer Bar -->
         <div class="timer-bar" id="timer-bar">
           <div class="timer-bar__fill" id="timer-fill"></div>
@@ -115,15 +132,19 @@
 
         <!-- Action buttons -->
         <div class="game-actions" id="game-actions">
-          <button class="btn btn--small btn--clear" id="btn-clear">Clear</button>
-          <button class="btn btn--small btn--submit" id="btn-submit" disabled>Submit</button>
+          <button type="button" class="btn btn--small btn--reping" id="btn-reping" title="Pulse hidden glyphs (R)" disabled>◈ Re-Ping <span class="reping-count" id="reping-count">1</span></button>
+          <button type="button" class="btn btn--small btn--clear" id="btn-clear" title="Clear slots (Esc)">Clear</button>
+          <button type="button" class="btn btn--small btn--submit" id="btn-submit" title="Submit decode (Enter)" disabled>Submit</button>
         </div>
       </div>
 
-      <!-- Result Flash (correct/wrong) -->
-      <div class="result-flash" id="result-flash">
+      <!-- Result Flash (floating non-blocking banner) -->
+      <div class="result-flash" id="result-flash" aria-live="polite">
         <div class="result-flash__icon" id="result-icon"></div>
-        <div class="result-flash__text" id="result-text"></div>
+        <div class="result-flash__body">
+          <div class="result-flash__text" id="result-text"></div>
+          <div class="result-flash__sub" id="result-sub"></div>
+        </div>
       </div>
 
       <!-- Game Over Screen -->
@@ -132,13 +153,15 @@
         <div class="overlay__content">
           <h2 class="overlay__title overlay__title--fail">Signal Lost</h2>
           <p class="overlay__subtitle">The transmission has faded into static...</p>
+          <div class="new-best-badge" id="go-new-best" hidden>★ NEW BEST SCORE ★</div>
           <div class="gameover-stats" id="gameover-stats">
             <div class="stat-row"><span>Final Score</span><span id="go-score">0</span></div>
             <div class="stat-row"><span>Level Reached</span><span id="go-level">1</span></div>
             <div class="stat-row"><span>Patterns Decoded</span><span id="go-decoded">0</span></div>
-            <div class="stat-row"><span>Best Streak</span><span id="go-streak">0</span></div>
+            <div class="stat-row"><span>Run Best Streak</span><span id="go-streak">0</span></div>
+            <div class="stat-row stat-row--highlight"><span>All-Time Best Streak</span><span id="go-best-streak">0</span></div>
           </div>
-          <button class="btn btn--primary" id="btn-retry">Retry Transmission</button>
+          <button type="button" class="btn btn--primary" id="btn-retry">Retry Transmission</button>
         </div>
       </div>
 
@@ -146,7 +169,8 @@
 
   </div><!-- /game-page -->
 
-  <script src="game.js"></script>
+  <script src="audio.js?v=1"></script>
+  <script src="game.js?v=2"></script>
 
 </body>
 

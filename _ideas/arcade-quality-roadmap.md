@@ -75,7 +75,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`rogue-signal`](../arcade/rogue-signal/index.html) | Deep-Space Deckbuilder (Multi-screen probe console) | Fixed `Power Cycle` hand-splice & enemy debuff bugs, Deck/Draw/Discard inspector modal, `1–9`/`E`/`D`/`M` shortcuts, guarded mid-run auto-save + career stats, SVG beam VFX & popups, radio `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`tower-surge`](../arcade/tower-surge/index.html) | Tactical Wave Defense (HUD + build bar + inspector) | Resume vs New Operation w/ 3 Sector Maps, HiDPI `1/60` simulation, `1×/2×` speed & Auto-Send, `First/Strong/Close` target priority, Cryo Stasis Tower (`4`), next-wave preview, turret `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Bullet-Hell Survival (Instant arena launch) | Fixed `900×650` HiDPI `1/60` arena, decoupled WASD/pointer steering, Graze-charged Phase Dash / EMP, Gravity Mines & Comet Lance telegraphs, thruster/graze `audio.js`, and SVG card art | ✅ Complete |
-| **Tier 3** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Alien Pattern Cryptograph (Console screen flow) | 1 mistake = instant Game Over with zero answer reveal; `setInterval` timer; no `1–9` keys; silent despite memory gameplay begging for tonal glyph melodies | Pending (2 sessions) |
+| **Done** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Alien Pattern Cryptograph (Console screen flow) | Smooth `rAF` timer, 3-bar Signal Integrity + diagnostic reveal, 5-streak recovery/Re-Ping Flash, `1–9`/`Backspace`/`R`/`M` keys, D-Lydian harmonic `audio.js`, and SVG card art | ✅ Complete |
 | **Tier 3** | [`asteroid-miner`](../arcade/asteroid-miner/index.html) | Idle / Active Space Miner (Zero-menu dashboard) | Duplicate `click`+`touchstart` listeners; no offline progress, no prestige loop, no Reset Save; needs unified `pointerdown`, drill heat combo, drifting comets & crunch/laser audio | Pending (2 sessions) |
 
 ---
@@ -343,8 +343,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - `arcade.glyph-decoder.best-score` (preserving existing key), `arcade.glyph-decoder.best-streak`, `arcade.glyph-decoder.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Replace `setInterval` with smooth `rAF` timer, add 3-bar Signal Integrity + mismatch diagnostic reveal + 5-streak Signal Re-Ping/recovery, and wire `1–9` / `Backspace` / `Enter` keyboard play.
-- [ ] **Session 2:** Build harmonic glyph-motif `audio.js` + header mute button, polish hologram scanline/decode animations, and upgrade `arcade/index.html` card thumbnail to custom `240×160` SVG.
+- [x] **Session 1:** Replace `setInterval` with smooth `rAF` timer, add 3-bar Signal Integrity + mismatch diagnostic reveal + 5-streak Signal Re-Ping/recovery, and wire `1–9` / `Backspace` / `Enter` keyboard play.
+- [x] **Session 2:** Build harmonic glyph-motif `audio.js` + header mute button, polish hologram scanline/decode animations, and upgrade `arcade/index.html` card thumbnail to custom `240×160` SVG.
 
 ---
 
