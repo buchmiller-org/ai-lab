@@ -76,7 +76,7 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 | **Done** | [`tower-surge`](../arcade/tower-surge/index.html) | Tactical Wave Defense (HUD + build bar + inspector) | Resume vs New Operation w/ 3 Sector Maps, HiDPI `1/60` simulation, `1×/2×` speed & Auto-Send, `First/Strong/Close` target priority, Cryo Stasis Tower (`4`), next-wave preview, turret `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`starfield-survivor`](../arcade/starfield-survivor/index.html) | Bullet-Hell Survival (Instant arena launch) | Fixed `900×650` HiDPI `1/60` arena, decoupled WASD/pointer steering, Graze-charged Phase Dash / EMP, Gravity Mines & Comet Lance telegraphs, thruster/graze `audio.js`, and SVG card art | ✅ Complete |
 | **Done** | [`glyph-decoder`](../arcade/glyph-decoder/index.html) | Alien Pattern Cryptograph (Console screen flow) | Smooth `rAF` timer, 3-bar Signal Integrity + diagnostic reveal, 5-streak recovery/Re-Ping Flash, `1–9`/`Backspace`/`R`/`M` keys, D-Lydian harmonic `audio.js`, and SVG card art | ✅ Complete |
-| **Tier 3** | [`asteroid-miner`](../arcade/asteroid-miner/index.html) | Idle / Active Space Miner (Zero-menu dashboard) | Duplicate `click`+`touchstart` listeners; no offline progress, no prestige loop, no Reset Save; needs unified `pointerdown`, drill heat combo, drifting comets & crunch/laser audio | Pending (2 sessions) |
+| **Done** | [`asteroid-miner`](../arcade/asteroid-miner/index.html) | Idle / Active Space Miner (Zero-menu dashboard) | Unified `pointerdown` + Space/Enter, Laser Resonance (`×1.5`–`×3`) w/ glowing fissures, 5 evolving asteroid tiers, 8h offline earnings, Sector Jump prestige w/ Exo-Crystals, clickable HiDPI comets (`×5` frenzy / showers), geological `audio.js`, and SVG card art | ✅ Complete |
 
 ---
 
@@ -367,8 +367,8 @@ What made `gravity-wars/` stand out wasn't its menu layout—it was the depth of
 - **Storage:** `arcade.asteroid-miner.save` (preserving existing key structure + `lastSavedAt`, `prestigeCrystals`), `arcade.asteroid-miner.muted`.
 
 #### Session Checklist
-- [ ] **Session 1:** Unify `pointerdown` multi-tap input, add Laser Resonance combo bar, evolving asteroid visual tiers, Welcome-Back offline earnings toast, Reset Save confirmation, and Sector Jump prestige loop.
-- [ ] **Session 2:** Add clickable drifting comets on `#starfield-canvas` (HiDPI), non-fatiguing geological/laser `audio.js` + header mute toggle, and custom `240×160` SVG card thumbnail.
+- [x] **Session 1:** Unify `pointerdown` multi-tap input, add Laser Resonance combo bar, evolving asteroid visual tiers, Welcome-Back offline earnings toast, Reset Save confirmation, and Sector Jump prestige loop.
+- [x] **Session 2:** Add clickable drifting comets on `#starfield-canvas` (HiDPI), non-fatiguing geological/laser `audio.js` + header mute toggle, and custom `240×160` SVG card thumbnail.
 
 ---
 

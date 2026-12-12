@@ -246,7 +246,11 @@
 }
 
 .game-card__thumb--asteroid {
-  background: linear-gradient(160deg, #1a0f28 0%, #12080a 100%);
+  background:
+    radial-gradient(circle at 40% 58%, rgba(245, 158, 11, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 82% 22%, rgba(244, 114, 182, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 72% 72%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+    linear-gradient(160deg, #160c24 0%, #140b18 55%, #070a14 100%);
 }
 
 .game-card__thumb--signal {
@@ -520,73 +524,30 @@
   50% { opacity: 1; }
 }
 
-/* Asteroid Miner shapes */
-.thumb-shape--am-rock {
-  width: 52px;
-  height: 52px;
-  border-radius: 44% 56% 48% 52% / 50% 44% 56% 50%;
-  background: radial-gradient(circle at 35% 30%, #5a5a6e, #2a2a3a 50%, #1a1a28 90%);
-  box-shadow:
-    inset -4px -3px 10px rgba(0, 0, 0, 0.6),
-    0 0 24px rgba(168, 85, 247, 0.25),
-    0 0 48px rgba(245, 158, 11, 0.1);
-  top: calc(50% - 26px);
-  left: calc(50% - 26px);
-  opacity: 1;
+/* Asteroid Miner SVG Thumbnail */
+.am-thumb-svg {
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.24));
 }
 
-.thumb-shape--am-frag {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  opacity: 0.9;
+.am-aura-pulse {
+  animation: gdWellPulse 2.6s ease-in-out infinite alternate;
 }
 
-.thumb-shape--am-frag-1 {
-  background: #f59e0b;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
-  top: calc(50% - 38px);
-  left: calc(50% + 12px);
-  animation: amOrbit 6s linear infinite;
+.am-rock-hero {
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.45));
 }
 
-.thumb-shape--am-frag-2 {
-  background: var(--color-accent-purple);
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
-  width: 5px;
-  height: 5px;
-  top: calc(50% + 30px);
-  left: calc(50% - 20px);
-  animation: amOrbit 8s linear -2s infinite;
+.am-cracks-glow {
+  filter: drop-shadow(0 0 4px #facc15);
 }
 
-.thumb-shape--am-frag-3 {
-  background: var(--color-accent-yellow);
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
-  width: 4px;
-  height: 4px;
-  top: calc(50% + 5px);
-  left: calc(50% + 35px);
-  animation: amOrbit 7s linear -4s infinite;
+.am-laser-beam {
+  animation: cpTrailFlow 1.8s linear infinite;
 }
 
-.thumb-shape--am-pick {
-  font-size: 16px;
-  top: calc(50% - 8px);
-  left: calc(50% - 8px);
-  opacity: 0.8;
-  animation: amPickBob 3s ease-in-out infinite;
-  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5));
-}
-
-@keyframes amOrbit {
-  0% { transform: rotate(0deg) translateX(6px) rotate(0deg); }
-  100% { transform: rotate(360deg) translateX(6px) rotate(-360deg); }
-}
-
-@keyframes amPickBob {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-3px) scale(1.05); }
+.am-comet-streak {
+  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.55));
+  animation: gdWellPulse 2.4s ease-in-out infinite alternate;
 }
 
 /* Rogue Signal SVG Thumbnail */
