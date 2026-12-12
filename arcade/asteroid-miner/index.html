@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
@@ -130,7 +130,14 @@
 
       <!-- Upgrade Panels -->
       <div class="upgrades-panel" id="upgrades-panel">
-        <h2 class="upgrades-panel__title">Mining Operations</h2>
+        <div class="upgrades-panel__header">
+          <h2 class="upgrades-panel__title">Mining Operations</h2>
+          <div class="buy-mode" id="buy-mode" role="group" aria-label="Purchase quantity">
+            <button type="button" class="buy-mode__btn is-active" id="btn-buy-1" data-mode="1" aria-pressed="true">1×</button>
+            <button type="button" class="buy-mode__btn" id="btn-buy-10" data-mode="10" aria-pressed="false">10×</button>
+            <button type="button" class="buy-mode__btn" id="btn-buy-max" data-mode="max" aria-pressed="false" title="Buy maximum affordable (B to cycle)">MAX</button>
+          </div>
+        </div>
         <div class="upgrades-list" id="upgrades-list">
           <!-- Populated by JS -->
         </div>
@@ -157,7 +164,7 @@
   </div>
 
   <script src="audio.js?v=1"></script>
-  <script src="game.js?v=3"></script>
+  <script src="game.js?v=4"></script>
 
 </body>
 

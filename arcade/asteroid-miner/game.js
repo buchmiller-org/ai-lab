@@ -32,61 +32,64 @@
     { min: 90, label: 'OVERDRIVE', mult: 3.0, cls: 'resonance--overdrive' }
   ];
 
-  // Upgrade definitions
+  const RIG_MILESTONES = [10, 25, 50, 75, 100, 150, 200];
+  const BUY_MODES = ['1', '10', 'max'];
+
+  // Rebalanced upgrade definitions with complementary synergies
   const UPGRADES = [
     {
       id: 'drill',
       name: 'Mining Drill',
       icon: '⛏️',
-      desc: 'Automated drill extracts minerals passively.',
+      desc: 'Automated drill · +0.5% all CPS each',
       baseCost: 15,
-      costMult: 1.15,
-      cps: 0.1
+      costMult: 1.12,
+      cps: 0.4
     },
     {
       id: 'scanner',
       name: 'Ore Scanner',
       icon: '📡',
-      desc: 'Detects richer veins, boosting tap value.',
-      baseCost: 100,
-      costMult: 1.18,
+      desc: '+1 base tap & +1% of CPS per tap',
+      baseCost: 75,
+      costMult: 1.15,
       clickBonus: 1
     },
     {
       id: 'excavator',
       name: 'Excavator Bot',
       icon: '🤖',
-      desc: 'A tireless robot that mines around the clock.',
-      baseCost: 500,
-      costMult: 1.15,
-      cps: 4
+      desc: 'Mines passively · +4% Refinery output each',
+      baseCost: 400,
+      costMult: 1.14,
+      cps: 3.5
     },
     {
       id: 'refinery',
       name: 'Ore Refinery',
       icon: '🏭',
-      desc: 'Refines raw ore into premium credits.',
-      baseCost: 3000,
-      costMult: 1.14,
-      cps: 20
+      desc: 'Refines ore · +3% Probe & Quantum each',
+      baseCost: 2500,
+      costMult: 1.15,
+      cps: 18
     },
     {
       id: 'deepcore',
       name: 'Deep Core Probe',
       icon: '🔬',
-      desc: 'Reaches the asteroid core for exotic minerals.',
-      baseCost: 15000,
-      costMult: 1.13,
-      cps: 100
+      desc: 'Core extractor · +6% to Drill, Bot & Refinery',
+      baseCost: 14000,
+      costMult: 1.16,
+      cps: 85
     },
     {
       id: 'quantum',
       name: 'Quantum Extractor',
       icon: '⚛️',
-      desc: 'Harvests minerals from parallel dimensions.',
-      baseCost: 100000,
-      costMult: 1.12,
-      cps: 500
+      desc: 'Dimensional rig · +4% all CPS & tap each',
+      baseCost: 85000,
+      costMult: 1.17,
+      cps: 420
     }
   ];
 
@@ -128,6 +131,7 @@
       prestigeCrystals: 0,
       prestigeCount: 0,
       cometsCaught: 0,
+      buyMode: '1',
       lastSavedAt: Date.now()
     };
   }
@@ -170,6 +174,9 @@
   const $starCanvas      = document.getElementById('starfield-canvas');
   const $btnMute         = document.getElementById('btn-mute');
   const $btnReset        = document.getElementById('btn-reset');
+  const $btnBuy1         = document.getElementById('btn-buy-1');
+  const $btnBuy10        = document.getElementById('btn-buy-10');
+  const $btnBuyMax       = document.getElementById('btn-buy-max');
   const $confirmModal    = document.getElementById('confirm-modal');
   const $confirmBackdrop = document.getElementById('confirm-backdrop');
   const $confirmTitle    = document.getElementById('confirm-title');
@@ -425,33 +432,117 @@
     return frenzyTimeLeft > 0 ? FRENZY_MULT : 1;
   }
 
-  function getBaseClick() {
-    let val = 1;
-    UPGRADES.forEach(u => {
-      if (u.clickBonus) val += u.clickBonus * (state.upgrades[u.id] || 0);
-    });
-    return val;
+  function getMilestoneMultiplier(owned) {
+    let mult = 1;
+    for (let i = 0; i < RIG_MILESTONES.length; i++) {
+      if (owned >= RIG_MILESTONES[i]) mult *= 2;
+      else break;
+    }
+    return mult;
   }
 
-  function getBaseCPS() {
-    let cps = 0;
-    UPGRADES.forEach(u => {
-      if (u.cps) cps += u.cps * (state.upgrades[u.id] || 0);
+  function getNextMilestone(owned) {
+    let prev = 0;
+    for (let i = 0; i < RIG_MILESTONES.length; i++) {
+      const m = RIG_MILESTONES[i];
+      if (owned < m) return { prev: prev, next: m };
+      prev = m;
+    }
+    return { prev: prev, next: null };
+  }
+
+  function computePassiveCPS(upgradesMap) {
+    const u = upgradesMap || state.upgrades;
+    const drills = u.drill || 0;
+    const excavators = u.excavator || 0;
+    const refineries = u.refinery || 0;
+    const probes = u.deepcore || 0;
+    const quantums = u.quantum || 0;
+
+    const drillGlobalMult = 1 + drills * 0.005;
+    const quantumGlobalMult = 1 + quantums * 0.04;
+    const probeBoost = 1 + probes * 0.06;
+    const excavatorBoost = 1 + excavators * 0.04;
+    const refineryBoost = 1 + refineries * 0.03;
+
+    let rawCPS = 0;
+    UPGRADES.forEach(def => {
+      if (!def.cps) return;
+      const owned = u[def.id] || 0;
+      if (owned <= 0) return;
+
+      let rigSynergy = 1;
+      if (def.id === 'drill' || def.id === 'excavator') {
+        rigSynergy = probeBoost;
+      } else if (def.id === 'refinery') {
+        rigSynergy = excavatorBoost * probeBoost;
+      } else if (def.id === 'deepcore' || def.id === 'quantum') {
+        rigSynergy = refineryBoost;
+      }
+
+      rawCPS += owned * def.cps * getMilestoneMultiplier(owned) * rigSynergy;
     });
-    return cps;
+
+    return rawCPS * drillGlobalMult * quantumGlobalMult * getPrestigeMultiplier();
+  }
+
+  function computeBaseTap(upgradesMap) {
+    const u = upgradesMap || state.upgrades;
+    const scanners = u.scanner || 0;
+    const quantums = u.quantum || 0;
+    const quantumGlobalMult = 1 + quantums * 0.04;
+
+    const directTap = (1 + scanners * getMilestoneMultiplier(scanners)) * quantumGlobalMult * getPrestigeMultiplier();
+    const cpsTap = computePassiveCPS(u) * (scanners * 0.01);
+    return directTap + cpsTap;
   }
 
   function getClickValue() {
-    return getBaseClick() * getPrestigeMultiplier() * getResonanceMultiplier() * getFrenzyMultiplier();
+    return computeBaseTap(state.upgrades) * getResonanceMultiplier() * getFrenzyMultiplier();
   }
 
   function getCPS() {
-    return getBaseCPS() * getPrestigeMultiplier() * getFrenzyMultiplier();
+    return computePassiveCPS(state.upgrades) * getFrenzyMultiplier();
   }
 
-  function getUpgradeCost(upDef) {
+  function getUnitCost(upDef, index) {
+    return Math.floor(upDef.baseCost * Math.pow(upDef.costMult, index));
+  }
+
+  function getBulkCost(upDef, count, startOwned) {
+    const start = startOwned !== undefined ? startOwned : (state.upgrades[upDef.id] || 0);
+    let total = 0;
+    for (let i = 0; i < count; i++) {
+      total += getUnitCost(upDef, start + i);
+    }
+    return total;
+  }
+
+  function getMaxAffordable(upDef) {
     const owned = state.upgrades[upDef.id] || 0;
-    return Math.floor(upDef.baseCost * Math.pow(upDef.costMult, owned));
+    let total = 0;
+    let count = 0;
+    while (count < 1000) {
+      const next = getUnitCost(upDef, owned + count);
+      if (total + next > state.credits) break;
+      total += next;
+      count++;
+    }
+    return { count: count, cost: total };
+  }
+
+  function getPurchasePlan(upDef) {
+    const mode = state.buyMode || '1';
+    if (mode === 'max') {
+      const maxInfo = getMaxAffordable(upDef);
+      if (maxInfo.count >= 1) {
+        return { qty: maxInfo.count, cost: maxInfo.cost, canBuy: true, showQtyBadge: true };
+      }
+      return { qty: 1, cost: getBulkCost(upDef, 1), canBuy: false, showQtyBadge: false };
+    }
+    const qty = mode === '10' ? 10 : 1;
+    const cost = getBulkCost(upDef, qty);
+    return { qty: qty, cost: cost, canBuy: state.credits >= cost, showQtyBadge: qty > 1 };
   }
 
   function getPendingCrystals() {
@@ -719,7 +810,7 @@
     if (c.type === 'gold') {
       const burst = Math.max(
         25,
-        Math.floor((getBaseCPS() * 25 + getBaseClick() * 20) * getPrestigeMultiplier())
+        Math.floor(computePassiveCPS(state.upgrades) * 25 + computeBaseTap(state.upgrades) * 20)
       );
       state.credits += burst;
       state.runCredits += burst;
@@ -763,18 +854,60 @@
 
   // ─── Upgrade Handling ─────────────────────────────────
   function buyUpgrade(upDef) {
-    const cost = getUpgradeCost(upDef);
-    if (state.credits < cost) return false;
+    const plan = getPurchasePlan(upDef);
+    if (!plan.canBuy || plan.qty <= 0) return false;
 
-    state.credits -= cost;
-    state.upgrades[upDef.id] = (state.upgrades[upDef.id] || 0) + 1;
+    const prevOwned = state.upgrades[upDef.id] || 0;
+    const prevMult = getMilestoneMultiplier(prevOwned);
+    const nextOwned = prevOwned + plan.qty;
+    const nextMult = getMilestoneMultiplier(nextOwned);
 
-    if (window.AMAudio) window.AMAudio.playUpgradeBuy();
+    state.credits -= plan.cost;
+    state.upgrades[upDef.id] = nextOwned;
+
+    if (nextMult > prevMult) {
+      showToast(`⚡ ${upDef.name} Overclock! ×${nextMult} output at ${nextOwned} owned`, 'prestige');
+      if (window.AMAudio) window.AMAudio.playResonanceUp(2);
+    } else if (window.AMAudio) {
+      window.AMAudio.playUpgradeBuy();
+    }
+
     checkAchievements();
     renderHUD();
     renderUpgrades();
     return true;
   }
+
+  function setBuyMode(mode) {
+    if (!BUY_MODES.includes(mode)) return;
+    if (state.buyMode === mode) return;
+    state.buyMode = mode;
+    if (window.AMAudio) window.AMAudio.playUiClick();
+    syncBuyModeUI();
+    renderUpgrades();
+  }
+
+  function cycleBuyMode() {
+    const idx = BUY_MODES.indexOf(state.buyMode || '1');
+    const next = BUY_MODES[(idx + 1) % BUY_MODES.length];
+    setBuyMode(next);
+  }
+
+  function syncBuyModeUI() {
+    const mode = state.buyMode || '1';
+    const map = { '1': $btnBuy1, '10': $btnBuy10, 'max': $btnBuyMax };
+    BUY_MODES.forEach(m => {
+      const btn = map[m];
+      if (!btn) return;
+      const active = mode === m;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  $btnBuy1.addEventListener('click', () => setBuyMode('1'));
+  $btnBuy10.addEventListener('click', () => setBuyMode('10'));
+  $btnBuyMax.addEventListener('click', () => setBuyMode('max'));
 
   // ─── Rendering ────────────────────────────────────────
   function renderHUD() {
@@ -807,13 +940,23 @@
         card.innerHTML = `
           <div class="upgrade-card__icon">${upDef.icon}</div>
           <div class="upgrade-card__info">
-            <div class="upgrade-card__name">${upDef.name}</div>
+            <div class="upgrade-card__name-row">
+              <span class="upgrade-card__name">${upDef.name}</span>
+              <span class="upgrade-card__mult" hidden></span>
+              <span class="upgrade-card__qty" hidden></span>
+            </div>
             <div class="upgrade-card__desc">${upDef.desc}</div>
-            <div class="upgrade-card__yield"></div>
+            <div class="upgrade-card__meta">
+              <span class="upgrade-card__yield"></span>
+              <span class="upgrade-card__milestone"></span>
+            </div>
           </div>
           <div class="upgrade-card__right">
             <div class="upgrade-card__cost"></div>
             <div class="upgrade-card__count"></div>
+          </div>
+          <div class="upgrade-card__bar" aria-hidden="true">
+            <div class="upgrade-card__bar-fill"></div>
           </div>
         `;
         card.addEventListener('click', () => {
@@ -827,27 +970,60 @@
       });
     }
 
-    const prestigeMult = getPrestigeMultiplier();
+    const baseCPSNow = computePassiveCPS(state.upgrades);
+    const baseTapNow = computeBaseTap(state.upgrades);
+
     UPGRADES.forEach(upDef => {
       const card = document.getElementById('upgrade-' + upDef.id);
       if (!card) return;
-      const cost = getUpgradeCost(upDef);
       const owned = state.upgrades[upDef.id] || 0;
-      const canBuy = state.credits >= cost;
+      const plan = getPurchasePlan(upDef);
+      const mult = getMilestoneMultiplier(owned);
+      const milestone = getNextMilestone(owned);
 
+      // Compute exact marginal gain including synergies & milestone jumps
+      const nextUpgrades = { ...state.upgrades, [upDef.id]: owned + plan.qty };
       const yieldEl = card.querySelector('.upgrade-card__yield');
       if (upDef.cps) {
-        const effCps = upDef.cps * prestigeMult;
-        yieldEl.textContent = `+${formatNum(effCps)}/s each`;
+        const deltaCps = Math.max(0, computePassiveCPS(nextUpgrades) - baseCPSNow);
+        yieldEl.textContent = `+${formatNum(deltaCps)}/s`;
       } else if (upDef.clickBonus) {
-        const effClick = upDef.clickBonus * prestigeMult;
-        yieldEl.textContent = `+${formatNum(effClick)}/tap each`;
+        const deltaTap = Math.max(0, computeBaseTap(nextUpgrades) - baseTapNow);
+        yieldEl.textContent = `+${formatNum(deltaTap)}/tap`;
       }
 
-      card.querySelector('.upgrade-card__cost').textContent = '💎 ' + formatNum(cost);
+      const multBadge = card.querySelector('.upgrade-card__mult');
+      if (mult > 1) {
+        multBadge.hidden = false;
+        multBadge.textContent = `×${mult}`;
+      } else {
+        multBadge.hidden = true;
+      }
+
+      const qtyBadge = card.querySelector('.upgrade-card__qty');
+      if (plan.showQtyBadge) {
+        qtyBadge.hidden = false;
+        qtyBadge.textContent = `+${plan.qty}`;
+      } else {
+        qtyBadge.hidden = true;
+      }
+
+      const milestoneEl = card.querySelector('.upgrade-card__milestone');
+      const barFill = card.querySelector('.upgrade-card__bar-fill');
+      if (milestone.next !== null) {
+        const span = milestone.next - milestone.prev;
+        const pct = span > 0 ? Math.max(0, Math.min(100, ((owned - milestone.prev) / span) * 100)) : 0;
+        milestoneEl.textContent = `Next ×2: ${owned}/${milestone.next}`;
+        barFill.style.width = `${pct.toFixed(1)}%`;
+      } else {
+        milestoneEl.textContent = 'Max Overclock';
+        barFill.style.width = '100%';
+      }
+
+      card.querySelector('.upgrade-card__cost').textContent = '💎 ' + formatNum(plan.cost);
       card.querySelector('.upgrade-card__count').textContent = 'Owned: ' + owned;
-      card.classList.toggle('upgrade-card--locked', !canBuy);
-      card.disabled = !canBuy;
+      card.classList.toggle('upgrade-card--locked', !plan.canBuy);
+      card.disabled = !plan.canBuy;
     });
   }
 
@@ -953,6 +1129,7 @@
     if (window.AMAudio) window.AMAudio.playUiClick();
 
     updateAsteroidVisual();
+    syncBuyModeUI();
     renderResonance();
     renderFrenzyBanner();
     renderHUD();
@@ -1020,6 +1197,11 @@
       return;
     }
 
+    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && $confirmModal.hidden) {
+      cycleBuyMode();
+      return;
+    }
+
     if (!$confirmModal.hidden) return;
     if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
       if (tag === 'BUTTON' || tag === 'A') {
@@ -1065,6 +1247,7 @@
         prestigeCrystals: Math.floor(sanitizeNonNeg(saved.prestigeCrystals, 0)),
         prestigeCount: Math.floor(sanitizeNonNeg(saved.prestigeCount, 0)),
         cometsCaught: Math.floor(sanitizeNonNeg(saved.cometsCaught, 0)),
+        buyMode: BUY_MODES.includes(saved.buyMode) ? saved.buyMode : '1',
         lastSavedAt: sanitizeNonNeg(saved.lastSavedAt, 0)
       };
 
@@ -1073,7 +1256,7 @@
       // Award offline progress
       if (state.lastSavedAt > 0) {
         const elapsedSec = Math.floor((Date.now() - state.lastSavedAt) / 1000);
-        const passiveCPS = getBaseCPS() * getPrestigeMultiplier();
+        const passiveCPS = computePassiveCPS(state.upgrades);
         if (elapsedSec >= 10 && passiveCPS > 0) {
           const cappedSec = Math.min(elapsedSec, MAX_OFFLINE_SEC);
           const earned = passiveCPS * cappedSec;
@@ -1155,6 +1338,7 @@
     initStarfield();
     updateAsteroidVisual();
     syncMuteUI();
+    syncBuyModeUI();
     renderResonance();
     renderFrenzyBanner();
     renderHUD();

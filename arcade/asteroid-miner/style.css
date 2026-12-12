@@ -732,15 +732,59 @@ body.comet-hover {
   padding: 0 4px;
 }
 
+.upgrades-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
 .upgrades-panel__title {
   font-family: var(--font-display);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  text-align: center;
+  text-align: left;
   color: var(--color-text-muted);
-  margin-bottom: 16px;
+  margin: 0;
+}
+
+.buy-mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+}
+
+.buy-mode__btn {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+.buy-mode__btn:hover:not(.is-active) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.buy-mode__btn.is-active {
+  background: linear-gradient(135deg, rgba(6, 214, 160, 0.25), rgba(168, 85, 247, 0.28));
+  border-color: rgba(6, 214, 160, 0.55);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(6, 214, 160, 0.22);
 }
 
 .upgrades-list {
@@ -750,10 +794,12 @@ body.comet-hover {
 }
 
 .upgrade-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 18px;
+  padding: 14px 18px 16px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 14px;
@@ -810,13 +856,50 @@ body.comet-hover {
   min-width: 0;
 }
 
+.upgrade-card__name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
 .upgrade-card__name {
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #fff;
-  margin-bottom: 2px;
+}
+
+.upgrade-card__mult {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #e9d5ff;
+}
+
+.upgrade-card__mult[hidden] {
+  display: none;
+}
+
+.upgrade-card__qty {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(6, 214, 160, 0.18);
+  border: 1px solid rgba(6, 214, 160, 0.5);
+  color: #a7f3d0;
+}
+
+.upgrade-card__qty[hidden] {
+  display: none;
 }
 
 .upgrade-card__desc {
@@ -825,13 +908,46 @@ body.comet-hover {
   line-height: 1.4;
 }
 
+.upgrade-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .upgrade-card__yield {
   font-family: var(--font-display);
   font-size: 0.58rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--color-accent-cyan);
-  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.upgrade-card__milestone {
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(193, 203, 216, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.upgrade-card__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.upgrade-card__bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.75), rgba(6, 214, 160, 0.85));
+  transition: width 0.2s ease-out;
 }
 
 .upgrade-card__right {
@@ -1048,6 +1164,16 @@ body.comet-hover {
   .prestige-panel {
     flex-direction: column;
     align-items: stretch;
+    text-align: center;
+  }
+
+  .upgrades-panel__header {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .upgrades-panel__title {
     text-align: center;
   }
 
