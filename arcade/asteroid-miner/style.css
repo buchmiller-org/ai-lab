@@ -242,7 +242,7 @@ body.comet-hover {
   align-items: center;
   gap: 12px;
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
   padding-top: 10px;
   z-index: 10;
 }
@@ -558,16 +558,22 @@ body.comet-hover {
 
 .depth-progress__text {
   font-family: var(--font-display);
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: rgba(226, 232, 240, 0.88);
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  min-height: 1.4em;
 }
 
 .depth-progress__track {
   width: 100%;
-  height: 4px;
+  height: 5px;
   background: rgba(255, 255, 255, 0.06);
   border-radius: 999px;
   overflow: hidden;
@@ -627,13 +633,21 @@ body.comet-hover {
 .float-text {
   position: absolute;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 700;
+  color: #ffffff;
   pointer-events: none;
   z-index: 25;
   animation: floatUp 0.8s ease-out forwards;
-  text-shadow: 0 0 8px currentColor;
+  text-shadow:
+    0 2px 5px rgba(4, 7, 18, 0.98),
+    0 0 2px rgba(4, 7, 18, 1),
+    0 0 12px var(--float-glow, rgba(168, 85, 247, 0.85));
   white-space: nowrap;
+}
+
+.float-text--frenzy {
+  color: #fef08a;
 }
 
 @keyframes floatUp {
@@ -696,13 +710,21 @@ body.comet-hover {
   margin-top: 2px;
 }
 
+.prestige-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
 .prestige-btn {
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 12px 18px;
+  padding: 11px 16px;
   border-radius: 12px;
   border: 1px solid rgba(6, 214, 160, 0.65);
   background: linear-gradient(135deg, rgba(6, 214, 160, 0.25), rgba(56, 189, 248, 0.25));
@@ -710,12 +732,23 @@ body.comet-hover {
   cursor: pointer;
   flex-shrink: 0;
   transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s, background 0.2s;
+  white-space: nowrap;
 }
 
 .prestige-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 0 22px rgba(6, 214, 160, 0.35);
   background: linear-gradient(135deg, rgba(6, 214, 160, 0.38), rgba(56, 189, 248, 0.38));
+}
+
+.prestige-btn--advance {
+  border-color: rgba(192, 132, 252, 0.75);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(56, 189, 248, 0.28));
+}
+
+.prestige-btn--advance:hover:not(:disabled) {
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.45);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(56, 189, 248, 0.42));
 }
 
 .prestige-btn:disabled {
@@ -737,18 +770,76 @@ body.comet-hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 6px;
 }
 
-.upgrades-panel__title {
+.ops-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 11px;
+  flex-wrap: wrap;
+}
+
+.ops-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  text-align: left;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--color-text-muted);
-  margin: 0;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+  white-space: nowrap;
+}
+
+.ops-tab:hover:not(.is-active) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ops-tab.is-active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.22));
+  border-color: rgba(168, 85, 247, 0.55);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.22);
+}
+
+.ops-tab__badge {
+  font-size: 0.56rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-tab__badge[hidden] {
+  display: none;
+}
+
+.ops-subtitle {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(203, 213, 225, 0.88);
+  margin: 0 0 14px 2px;
+}
+
+.buy-mode[hidden] {
+  display: none;
 }
 
 .buy-mode {
@@ -789,8 +880,8 @@ body.comet-hover {
 
 .upgrades-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .upgrade-card {
@@ -825,8 +916,42 @@ body.comet-hover {
 }
 
 .upgrade-card--locked {
-  opacity: 0.36;
+  opacity: 0.64;
   cursor: not-allowed;
+}
+
+.upgrade-card--locked .upgrade-card__cost {
+  color: rgba(250, 204, 21, 0.65);
+}
+
+.upgrade-card--teaser {
+  opacity: 0.72;
+  border-style: dashed;
+  border-color: rgba(168, 85, 247, 0.36);
+  cursor: not-allowed;
+}
+
+.upgrade-card--maxed {
+  border-color: rgba(6, 214, 160, 0.35);
+  background: rgba(6, 214, 160, 0.05);
+  cursor: default;
+}
+
+.upgrade-card--exo {
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.upgrade-card--exo:hover:not(.upgrade-card--locked):not(.upgrade-card--maxed) {
+  border-color: rgba(56, 189, 248, 0.52);
+  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.18);
+}
+
+.upgrade-card--exo .upgrade-card__cost {
+  color: #7dd3fc;
+}
+
+.upgrade-card--maxed .upgrade-card__cost {
+  color: var(--color-accent-cyan);
 }
 
 .upgrade-card--flash {
@@ -856,29 +981,25 @@ body.comet-hover {
   min-width: 0;
 }
 
-.upgrade-card__name-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 2px;
-}
-
 .upgrade-card__name {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #fff;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .upgrade-card__mult {
   font-family: var(--font-display);
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   font-weight: 700;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.2);
+  background: rgba(168, 85, 247, 0.22);
   border: 1px solid rgba(168, 85, 247, 0.45);
   color: #e9d5ff;
 }
@@ -889,13 +1010,14 @@ body.comet-hover {
 
 .upgrade-card__qty {
   font-family: var(--font-display);
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
   background: rgba(6, 214, 160, 0.18);
   border: 1px solid rgba(6, 214, 160, 0.5);
   color: #a7f3d0;
+  font-variant-numeric: tabular-nums;
 }
 
 .upgrade-card__qty[hidden] {
@@ -903,7 +1025,7 @@ body.comet-hover {
 }
 
 .upgrade-card__desc {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   color: var(--color-text-muted);
   line-height: 1.4;
 }
@@ -918,7 +1040,7 @@ body.comet-hover {
 
 .upgrade-card__yield {
   font-family: var(--font-display);
-  font-size: 0.58rem;
+  font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--color-accent-cyan);
@@ -927,10 +1049,10 @@ body.comet-hover {
 
 .upgrade-card__milestone {
   font-family: var(--font-display);
-  font-size: 0.54rem;
+  font-size: 0.6rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: rgba(193, 203, 216, 0.72);
+  color: rgba(203, 213, 225, 0.82);
   font-variant-numeric: tabular-nums;
 }
 
@@ -960,7 +1082,7 @@ body.comet-hover {
 
 .upgrade-card__cost {
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--color-accent-yellow);
   letter-spacing: 0.04em;
@@ -968,7 +1090,7 @@ body.comet-hover {
 
 .upgrade-card__count {
   font-family: var(--font-display);
-  font-size: 0.6rem;
+  font-size: 0.64rem;
   font-weight: 400;
   color: var(--color-text-muted);
   letter-spacing: 0.06em;
@@ -1134,6 +1256,12 @@ body.comet-hover {
   color: #fff;
 }
 
+@media (max-width: 640px) {
+  .upgrades-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --- Responsive --- */
 @media (max-width: 600px) {
   .asteroid-zone {
@@ -1167,13 +1295,26 @@ body.comet-hover {
     text-align: center;
   }
 
+  .prestige-panel__actions {
+    justify-content: center;
+  }
+
   .upgrades-panel__header {
     flex-direction: column;
     align-items: center;
     gap: 10px;
   }
 
-  .upgrades-panel__title {
+  .ops-tabs {
+    justify-content: center;
+  }
+
+  .ops-tab {
+    font-size: 0.62rem;
+    padding: 6px 10px;
+  }
+
+  .ops-subtitle {
     text-align: center;
   }
 

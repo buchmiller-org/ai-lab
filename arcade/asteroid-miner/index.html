@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 
 <body>
@@ -53,7 +53,7 @@
           <span class="hud__sub" id="hud-depth-name">Rocky</span>
         </div>
         <div class="hud__item">
-          <span class="hud__label">/sec</span>
+          <span class="hud__label">Credits / sec</span>
           <span class="hud__value" id="hud-cps">0</span>
         </div>
         <div class="hud__item hud__item--crystals" id="hud-crystals-item" hidden>
@@ -110,34 +110,42 @@
 
         <!-- Depth Milestone Strip -->
         <div class="depth-progress">
-          <span class="depth-progress__text" id="depth-progress-text">Depth 1 · Rocky — 100 to Crystalline</span>
+          <span class="depth-progress__text" id="depth-progress-text">Next: Crystalline — 120 🪙</span>
           <div class="depth-progress__track">
             <div class="depth-progress__fill" id="depth-progress-fill"></div>
           </div>
         </div>
       </div>
 
-      <!-- Sector Jump Prestige Panel (revealed once threshold or prestige count is reached) -->
-      <section class="prestige-panel" id="prestige-panel" hidden aria-label="Sector Jump Prestige">
+      <!-- Expedition Control Panel (revealed once threshold or prestige count is reached) -->
+      <section class="prestige-panel" id="prestige-panel" hidden aria-label="Expedition Control">
         <div class="prestige-panel__info">
-          <div class="prestige-panel__eyebrow" id="prestige-sector">Sector 1 · Deep Belt</div>
-          <h2 class="prestige-panel__title">Warp to New Asteroid Belt</h2>
-          <p class="prestige-panel__desc" id="prestige-summary">Owned: 0 Exo-Crystals (+0% global yield)</p>
-          <p class="prestige-panel__gain" id="prestige-gain">Mine 10.0K sector credits to claim +1 Exo-Crystal</p>
+          <div class="prestige-panel__eyebrow" id="prestige-sector">Sector 1 · Outer Belt</div>
+          <h2 class="prestige-panel__title">Expedition Control</h2>
+          <p class="prestige-panel__desc" id="prestige-summary">Unspent: 0 💎 (+0% passive)</p>
+          <p class="prestige-panel__gain" id="prestige-gain">Mine 50K more 🪙 this expedition to earn +1 💎</p>
         </div>
-        <button type="button" class="prestige-btn" id="btn-prestige" disabled>Warp to Sector 2</button>
+        <div class="prestige-panel__actions">
+          <button type="button" class="prestige-btn prestige-btn--advance" id="btn-advance-sector" disabled>Unlock Sector 2 (Depth 6)</button>
+          <button type="button" class="prestige-btn" id="btn-prestige" disabled>Return to Base (+0 💎)</button>
+        </div>
       </section>
 
       <!-- Upgrade Panels -->
       <div class="upgrades-panel" id="upgrades-panel">
         <div class="upgrades-panel__header">
-          <h2 class="upgrades-panel__title">Mining Operations</h2>
+          <div class="ops-tabs" role="tablist" aria-label="Operations Console">
+            <button type="button" class="ops-tab is-active" id="tab-fleet" data-tab="fleet" role="tab" aria-selected="true">⛏️ Fleet</button>
+            <button type="button" class="ops-tab" id="tab-rig" data-tab="rig" role="tab" aria-selected="false">⚡ Laser &amp; Rig</button>
+            <button type="button" class="ops-tab" id="tab-exolab" data-tab="exolab" role="tab" aria-selected="false">💎 Exo-Lab <span class="ops-tab__badge" id="tab-exolab-badge" hidden>0</span></button>
+          </div>
           <div class="buy-mode" id="buy-mode" role="group" aria-label="Purchase quantity">
             <button type="button" class="buy-mode__btn is-active" id="btn-buy-1" data-mode="1" aria-pressed="true">1×</button>
             <button type="button" class="buy-mode__btn" id="btn-buy-10" data-mode="10" aria-pressed="false">10×</button>
             <button type="button" class="buy-mode__btn" id="btn-buy-max" data-mode="max" aria-pressed="false" title="Buy maximum affordable (B to cycle)">MAX</button>
           </div>
         </div>
+        <p class="ops-subtitle" id="ops-subtitle">Automated fleet · mines 24/7</p>
         <div class="upgrades-list" id="upgrades-list">
           <!-- Populated by JS -->
         </div>
@@ -164,7 +172,7 @@
   </div>
 
   <script src="audio.js?v=1"></script>
-  <script src="game.js?v=4"></script>
+  <script src="game.js?v=7"></script>
 
 </body>
 

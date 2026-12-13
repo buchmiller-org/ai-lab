@@ -10,19 +10,35 @@
   const LEGACY_SAVE_KEY = 'asteroid_miner_save';
   const TICK_MS = 100;
   const AUTOSAVE_MS = 5000;
-  const MAX_OFFLINE_SEC = 28800; // 8 hours cap
-  const PRESTIGE_BASE_CREDITS = 10000;
-  const PRESTIGE_CRYSTAL_BONUS = 0.25; // +25% global yield per Exo-Crystal
-  const FRENZY_DURATION = 15; // seconds
+  const WARP_THRESHOLD = 50000;
+  const UNSPENT_CRYSTAL_BONUS = 0.04; // +4% passive yield per unspent Exo-Crystal
+  const BASE_FRENZY_DURATION = 15;
   const FRENZY_MULT = 5;
 
-  const DEPTH_TIERS = [
-    { threshold: 0,       name: 'Rocky',       colors: ['#a855f7', '#c084fc', '#d8b4fe'] },
-    { threshold: 100,     name: 'Crystalline', colors: ['#38bdf8', '#67e8f9', '#06d6a0'] },
-    { threshold: 1000,    name: 'Molten Core', colors: ['#facc15', '#fbbf24', '#f59e0b'] },
-    { threshold: 10000,   name: 'Rose Anomaly',colors: ['#f472b6', '#fb7185', '#f43f5e'] },
-    { threshold: 100000,  name: 'Singularity', colors: ['#06d6a0', '#34d399', '#a3e635'] },
-    { threshold: 1000000, name: 'Abyssal Core',colors: ['#c084fc', '#818cf8', '#f0abfc'] }
+  const BASE_DEPTH_THRESHOLDS = [0, 120, 1500, 18000, 180000, 2000000];
+  const DEPTH_PALETTES = [
+    { name: 'Rocky',        colors: ['#a855f7', '#c084fc', '#d8b4fe'] },
+    { name: 'Crystalline',  colors: ['#38bdf8', '#67e8f9', '#06d6a0'] },
+    { name: 'Molten Core',  colors: ['#facc15', '#fbbf24', '#f59e0b'] },
+    { name: 'Rose Anomaly', colors: ['#f472b6', '#fb7185', '#f43f5e'] },
+    { name: 'Singularity',  colors: ['#06d6a0', '#34d399', '#a3e635'] },
+    { name: 'Abyssal Core', colors: ['#c084fc', '#818cf8', '#f0abfc'] }
+  ];
+
+  const SECTOR_NAMES = [
+    'Outer Belt',
+    'Ferric Expanse',
+    'Crystalline Rift',
+    'Magnetar Forge',
+    'Event Horizon'
+  ];
+
+  const DEEP_SECTOR_NAMES = [
+    'Nebula Drift',
+    'Pulsar Rim',
+    'Dark Matter Halo',
+    'Singularity Fringe',
+    'Astral Abyss'
   ];
 
   const RESONANCE_TIERS = [
@@ -32,66 +48,260 @@
     { min: 90, label: 'OVERDRIVE', mult: 3.0, cls: 'resonance--overdrive' }
   ];
 
-  const RIG_MILESTONES = [10, 25, 50, 75, 100, 150, 200];
+  const RIG_MILESTONES = [10, 25, 50, 75, 100, 150, 200, 300];
   const BUY_MODES = ['1', '10', 'max'];
+  const OPS_TABS = ['fleet', 'rig', 'exolab'];
 
-  // Rebalanced upgrade definitions with complementary synergies
-  const UPGRADES = [
+  // Passive Fleet Operations (Credits)
+  const FLEET_UPGRADES = [
     {
       id: 'drill',
       name: 'Mining Drill',
       icon: '⛏️',
-      desc: 'Automated drill · +0.5% all CPS each',
-      baseCost: 15,
-      costMult: 1.12,
-      cps: 0.4
-    },
-    {
-      id: 'scanner',
-      name: 'Ore Scanner',
-      icon: '📡',
-      desc: '+1 base tap & +1% of CPS per tap',
-      baseCost: 75,
-      costMult: 1.15,
-      clickBonus: 1
+      desc: 'Drills surface ore · +0.4% total CPS each',
+      baseCost: 20,
+      costMult: 1.18,
+      cps: 0.4,
+      unlockSector: 1
     },
     {
       id: 'excavator',
       name: 'Excavator Bot',
       icon: '🤖',
-      desc: 'Mines passively · +4% Refinery output each',
-      baseCost: 400,
-      costMult: 1.14,
-      cps: 3.5
+      desc: 'Hauls raw ore · +3% Ore Refinery CPS each',
+      baseCost: 450,
+      costMult: 1.19,
+      cps: 3.8,
+      unlockSector: 1
     },
     {
       id: 'refinery',
       name: 'Ore Refinery',
       icon: '🏭',
-      desc: 'Refines ore · +3% Probe & Quantum each',
-      baseCost: 2500,
-      costMult: 1.15,
-      cps: 18
+      desc: 'Refines ore · +2.5% Probe & Quantum CPS each',
+      baseCost: 3500,
+      costMult: 1.20,
+      cps: 22,
+      unlockSector: 1
     },
     {
       id: 'deepcore',
       name: 'Deep Core Probe',
       icon: '🔬',
-      desc: 'Core extractor · +6% to Drill, Bot & Refinery',
-      baseCost: 14000,
-      costMult: 1.16,
-      cps: 85
+      desc: 'Taps deep veins · +5% Drill, Bot & Refinery CPS',
+      baseCost: 24000,
+      costMult: 1.21,
+      cps: 115,
+      unlockSector: 1
     },
     {
       id: 'quantum',
       name: 'Quantum Extractor',
       icon: '⚛️',
-      desc: 'Dimensional rig · +4% all CPS & tap each',
-      baseCost: 85000,
-      costMult: 1.17,
-      cps: 420
+      desc: 'Dimensional rig · +3% total CPS & tap each',
+      baseCost: 160000,
+      costMult: 1.22,
+      cps: 620,
+      unlockSector: 1
+    },
+    {
+      id: 'orbital',
+      name: 'Orbital Laser Array',
+      icon: '🛰️',
+      desc: 'Auto-pulses asteroid every 2.5s for Resonance heat',
+      baseCost: 1200000,
+      costMult: 1.23,
+      cps: 3800,
+      unlockSector: 2
+    },
+    {
+      id: 'dyson',
+      name: 'Dyson Collector',
+      icon: '🌀',
+      desc: 'Harvests solar flux · +8% per Fleet Overclock tier',
+      baseCost: 9500000,
+      costMult: 1.24,
+      cps: 24000,
+      unlockSector: 3
+    },
+    {
+      id: 'singularity',
+      name: 'Singularity Forge',
+      icon: '🕳️',
+      desc: 'Gravity forge · +5% total CPS & +8% Base 💎 payout',
+      baseCost: 75000000,
+      costMult: 1.25,
+      cps: 160000,
+      unlockSector: 4
     }
   ];
+
+  // Active & Utility Rig Upgrades (Credits)
+  const RIG_UPGRADES = [
+    {
+      id: 'scanner',
+      name: 'Ore Scanner',
+      icon: '📡',
+      desc: '+1 base tap & +0.8% of passive CPS per tap',
+      baseCost: 85,
+      costMult: 1.22,
+      clickBonus: 1,
+      hasMilestones: true
+    },
+    {
+      id: 'focuser',
+      name: 'Beam Focuser',
+      icon: '🔥',
+      desc: '+0.8 Resonance/tap & -3% heat decay per level',
+      baseCost: 320,
+      costMult: 1.26,
+      maxLevel: 25
+    },
+    {
+      id: 'beacon',
+      name: 'Comet Beacon',
+      icon: '☄️',
+      desc: '+10% Comet payout & +0.5s Frenzy per level',
+      baseCost: 2200,
+      costMult: 1.32,
+      maxLevel: 20
+    },
+    {
+      id: 'stabilizer',
+      name: 'Core Stabilizer',
+      icon: '🛡️',
+      desc: '+2.5% all CPS per Depth level reached',
+      baseCost: 9000,
+      costMult: 1.35,
+      maxLevel: 20
+    }
+  ];
+
+  // Permanent Exo-Lab Research (Spendable Exo-Crystals)
+  const EXO_UPGRADES = [
+    {
+      id: 'crystal_yield',
+      name: 'Crystal Resonance',
+      icon: '✨',
+      desc: '+8% global credit yield per rank',
+      baseCost: 1,
+      costMult: 1.35,
+      maxRank: 25,
+      formatEffect: r => `+${r * 8}% yield`
+    },
+    {
+      id: 'alloy_eff',
+      name: 'Alloy Efficiency',
+      icon: '🔩',
+      desc: '-2% fleet cost growth curve per rank',
+      baseCost: 2,
+      costMult: 1.55,
+      maxRank: 10,
+      formatEffect: r => `-${r * 2}% cost curve`
+    },
+    {
+      id: 'overdrive_coils',
+      name: 'Overdrive Coils',
+      icon: '⚡',
+      desc: '+0.25× max Overdrive multiplier per rank',
+      baseCost: 2,
+      costMult: 1.50,
+      maxRank: 12,
+      formatEffect: r => `×${(3 + r * 0.25).toFixed(2)} max`
+    },
+    {
+      id: 'thermal_sinks',
+      name: 'Thermal Sinks',
+      icon: '❄️',
+      desc: '-6% Resonance heat decay per rank',
+      baseCost: 2,
+      costMult: 1.45,
+      maxRank: 10,
+      formatEffect: r => `-${r * 6}% decay`
+    },
+    {
+      id: 'auto_firmware',
+      name: 'Autonomous Firmware',
+      icon: '🤖',
+      desc: '+5% offline mining efficiency per rank (40% base)',
+      baseCost: 2,
+      costMult: 1.50,
+      maxRank: 10,
+      formatEffect: r => `${40 + r * 5}% offline`
+    },
+    {
+      id: 'deep_telemetry',
+      name: 'Deep-Space Telemetry',
+      icon: '🛰️',
+      desc: '+2h offline progress cap per rank (8h base)',
+      baseCost: 3,
+      costMult: 1.55,
+      maxRank: 8,
+      formatEffect: r => `${8 + r * 2}h cap`
+    },
+    {
+      id: 'comet_radar',
+      name: 'Long-Range Radar',
+      icon: '📡',
+      desc: '-6% comet spawn cooldown per rank',
+      baseCost: 2,
+      costMult: 1.48,
+      maxRank: 10,
+      formatEffect: r => `-${r * 6}% interval`
+    },
+    {
+      id: 'plasma_contain',
+      name: 'Plasma Containment',
+      icon: '🔥',
+      desc: '+1.5s Comet Frenzy duration per rank',
+      baseCost: 3,
+      costMult: 1.50,
+      maxRank: 10,
+      formatEffect: r => `+${(r * 1.5).toFixed(1)}s frenzy`
+    },
+    {
+      id: 'spectrometry',
+      name: 'Exotic Spectrometry',
+      icon: '🔬',
+      desc: '+12% Return to Base 💎 payout per rank',
+      baseCost: 3,
+      costMult: 1.52,
+      maxRank: 15,
+      formatEffect: r => `+${r * 12}% crystals`
+    },
+    {
+      id: 'crystal_comets',
+      name: 'Crystal Comets',
+      icon: '☄️',
+      desc: 'Unlocks Cyan Comets dropping Exo-Crystals (+6% chance/rank)',
+      baseCost: 5,
+      costMult: 1.85,
+      maxRank: 5,
+      formatEffect: r => r > 0 ? `${r * 6}% crystal comet` : 'Locked'
+    },
+    {
+      id: 'jumpstart_bay',
+      name: 'Jump-Start Bay',
+      icon: '🚀',
+      desc: 'Start each run with +2 Drills & +1 Scanner per rank',
+      baseCost: 3,
+      costMult: 1.60,
+      maxRank: 10,
+      formatEffect: r => `+${r * 2} Drills, +${r} Scan`
+    },
+    {
+      id: 'milestone_boost',
+      name: 'Milestone Overclock',
+      icon: '⚙️',
+      desc: '+0.1× multiplier per rig Overclock tier (×2.0 base)',
+      baseCost: 4,
+      costMult: 1.65,
+      maxRank: 10,
+      formatEffect: r => `×${(2 + r * 0.1).toFixed(1)} per tier`
+    }
+  ];
+
+  const ALL_CREDIT_UPGRADES = FLEET_UPGRADES.concat(RIG_UPGRADES);
 
   // Achievements
   const ACHIEVEMENTS = [
@@ -102,11 +312,12 @@
     { id: 'credits_100k',  name: 'Space Baron',      desc: 'Earn 100,000 total credits.',         check: s => s.totalCredits >= 100000 },
     { id: 'credits_1m',    name: 'Galactic Mogul',   desc: 'Earn 1,000,000 total credits.',       check: s => s.totalCredits >= 1000000 },
     { id: 'depth_3',       name: 'Deep Driller',     desc: 'Reach Depth 3.',                      check: s => s.depth >= 3 },
-    { id: 'depth_5',       name: 'Core Breaker',     desc: 'Reach Depth 5.',                      check: s => s.depth >= 5 },
+    { id: 'depth_6',       name: 'Abyssal Breaker',  desc: 'Reach Depth 6.',                      check: s => s.depth >= 6 },
     { id: 'first_upgrade', name: 'Automation',       desc: 'Purchase your first upgrade.',        check: s => Object.values(s.upgrades).some(v => v > 0) },
-    { id: 'all_upgrades',  name: 'Full Arsenal',     desc: 'Own at least one of every upgrade.',  check: s => UPGRADES.every(u => (s.upgrades[u.id] || 0) > 0) },
+    { id: 'all_upgrades',  name: 'Core Arsenal',     desc: 'Own every Sector 1 credit rig.',      check: s => ALL_CREDIT_UPGRADES.filter(u => (u.unlockSector || 1) <= 1).every(u => (s.upgrades[u.id] || 0) > 0) },
     { id: 'comet_hunter',  name: 'Comet Hunter',     desc: 'Intercept a drifting space comet.',   check: s => s.cometsCaught >= 1 },
-    { id: 'first_warp',    name: 'Belt Hopper',      desc: 'Complete your first Sector Jump.',    check: s => s.prestigeCount >= 1 }
+    { id: 'first_warp',    name: 'Homeward Bound',   desc: 'Return to Base to bank Exo-Crystals.', check: s => s.prestigeCount >= 1 },
+    { id: 'sector_2',      name: 'Belt Pioneer',     desc: 'Warp into Sector 2 or beyond.',        check: s => s.highestSector >= 2 }
   ];
 
   // ─── State ────────────────────────────────────────────
@@ -115,23 +326,32 @@
   let resonanceGrace = 0;
   let lastResonanceTier = 0;
   let frenzyTimeLeft = 0;
+  let frenzyMaxTime = BASE_FRENZY_DURATION;
+  let orbitalPulseTimer = 2.5;
   let pendingModalAction = null;
 
   function createFreshState() {
     const upgrades = {};
-    UPGRADES.forEach(u => { upgrades[u.id] = 0; });
+    ALL_CREDIT_UPGRADES.forEach(u => { upgrades[u.id] = 0; });
+    const exoUpgrades = {};
+    EXO_UPGRADES.forEach(u => { exoUpgrades[u.id] = 0; });
     return {
       credits: 0,
+      sectorCredits: 0,
       runCredits: 0,
       totalCredits: 0,
       totalClicks: 0,
       depth: 1,
+      sector: 1,
+      highestSector: 1,
       upgrades: upgrades,
+      exoUpgrades: exoUpgrades,
       achievements: [],
       prestigeCrystals: 0,
       prestigeCount: 0,
       cometsCaught: 0,
       buyMode: '1',
+      activeTab: 'fleet',
       lastSavedAt: Date.now()
     };
   }
@@ -169,14 +389,21 @@
   const $prestigeSummary = document.getElementById('prestige-summary');
   const $prestigeGain    = document.getElementById('prestige-gain');
   const $btnPrestige     = document.getElementById('btn-prestige');
+  const $btnAdvanceSector= document.getElementById('btn-advance-sector');
+  const $tabFleet        = document.getElementById('tab-fleet');
+  const $tabRig          = document.getElementById('tab-rig');
+  const $tabExolab       = document.getElementById('tab-exolab');
+  const $tabExolabBadge  = document.getElementById('tab-exolab-badge');
+  const $buyMode         = document.getElementById('buy-mode');
+  const $btnBuy1         = document.getElementById('btn-buy-1');
+  const $btnBuy10        = document.getElementById('btn-buy-10');
+  const $btnBuyMax       = document.getElementById('btn-buy-max');
+  const $opsSubtitle     = document.getElementById('ops-subtitle');
   const $list            = document.getElementById('upgrades-list');
   const $toasts          = document.getElementById('toast-area');
   const $starCanvas      = document.getElementById('starfield-canvas');
   const $btnMute         = document.getElementById('btn-mute');
   const $btnReset        = document.getElementById('btn-reset');
-  const $btnBuy1         = document.getElementById('btn-buy-1');
-  const $btnBuy10        = document.getElementById('btn-buy-10');
-  const $btnBuyMax       = document.getElementById('btn-buy-max');
   const $confirmModal    = document.getElementById('confirm-modal');
   const $confirmBackdrop = document.getElementById('confirm-backdrop');
   const $confirmTitle    = document.getElementById('confirm-title');
@@ -217,7 +444,7 @@
         x: Math.random() * viewW,
         y: Math.random() * viewH,
         r: Math.random() * 1.5 + 0.35,
-        speed: Math.random() * 16 + 4, // px/sec
+        speed: Math.random() * 16 + 4,
         alpha: Math.random() * 0.6 + 0.2,
         twinkleSpeed: Math.random() * 2.2 + 0.8,
         twinklePhase: Math.random() * Math.PI * 2
@@ -225,24 +452,33 @@
     }
   }
 
+  function getCometCooldownRange() {
+    const radarMult = Math.max(0.4, 1 - getExoRank('comet_radar') * 0.06);
+    return [35 * radarMult, 55 * radarMult];
+  }
+
   function spawnComet() {
     const fromLeft = Math.random() < 0.5;
-    const type = lastCometType === 'gold' ? 'plasma' : 'gold';
-    lastCometType = type;
+    const crystalChance = getExoRank('crystal_comets') * 0.06;
+    let type;
+    if (crystalChance > 0 && Math.random() < crystalChance) {
+      type = 'crystal';
+    } else {
+      type = lastCometType === 'gold' ? 'plasma' : 'gold';
+      lastCometType = type;
+    }
 
     const startY = randomRange(viewH * 0.12, viewH * 0.52);
     const endY = Math.max(48, Math.min(viewH * 0.62, startY + randomRange(-110, 110)));
     const startX = fromLeft ? -36 : viewW + 36;
     const endX = fromLeft ? viewW + 48 : -48;
     const travelTime = randomRange(8.5, 12.0);
-    const dx = endX - startX;
-    const dy = endY - startY;
 
     comets.push({
       x: startX,
       y: startY,
-      vx: dx / travelTime,
-      vy: dy / travelTime,
+      vx: (endX - startX) / travelTime,
+      vy: (endY - startY) / travelTime,
       radius: 13,
       type: type,
       age: 0,
@@ -272,7 +508,6 @@
   function stepAndDrawStarfield(dt, elapsedSec) {
     starCtx.clearRect(0, 0, viewW, viewH);
 
-    // Stars
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(elapsedSec * s.twinkleSpeed + s.twinklePhase));
@@ -288,16 +523,15 @@
       }
     }
 
-    // Comet spawn countdown
     if (comets.length === 0) {
       nextCometTimer -= dt;
       if (nextCometTimer <= 0) {
         spawnComet();
-        nextCometTimer = randomRange(35, 55);
+        const range = getCometCooldownRange();
+        nextCometTimer = randomRange(range[0], range[1]);
       }
     }
 
-    // Update & render drifting comets
     for (let i = comets.length - 1; i >= 0; i--) {
       const c = comets[i];
       c.age += dt;
@@ -307,11 +541,19 @@
       c.tail.push({ x: c.x, y: c.y });
       if (c.tail.length > 26) c.tail.shift();
 
-      const isPlasma = c.type === 'plasma';
-      const coreColor = isPlasma ? '#f472b6' : '#facc15';
-      const trailColor = isPlasma ? 'rgba(244, 114, 182,' : 'rgba(250, 204, 21,';
+      let coreColor = '#facc15';
+      let trailRgb = '250, 204, 21';
+      let haloRgb = '245, 158, 11';
+      if (c.type === 'plasma') {
+        coreColor = '#f472b6';
+        trailRgb = '244, 114, 182';
+        haloRgb = '168, 85, 247';
+      } else if (c.type === 'crystal') {
+        coreColor = '#38bdf8';
+        trailRgb = '56, 189, 248';
+        haloRgb = '6, 214, 160';
+      }
 
-      // Multi-layer tapered luminous tail
       for (let j = 0; j < c.tail.length - 1; j++) {
         const ptA = c.tail[j];
         const ptB = c.tail[j + 1];
@@ -319,34 +561,31 @@
         starCtx.beginPath();
         starCtx.moveTo(ptA.x, ptA.y);
         starCtx.lineTo(ptB.x, ptB.y);
-        starCtx.strokeStyle = `${trailColor}${(frac * 0.48).toFixed(3)})`;
+        starCtx.strokeStyle = `rgba(${trailRgb}, ${(frac * 0.48).toFixed(3)})`;
         starCtx.lineWidth = frac * 11;
         starCtx.lineCap = 'round';
         starCtx.stroke();
       }
 
-      // Soft outer halo
       const haloGrad = starCtx.createRadialGradient(c.x, c.y, 1, c.x, c.y, 32);
-      haloGrad.addColorStop(0, isPlasma ? 'rgba(244, 114, 182, 0.7)' : 'rgba(250, 204, 21, 0.7)');
-      haloGrad.addColorStop(0.45, isPlasma ? 'rgba(168, 85, 247, 0.25)' : 'rgba(245, 158, 11, 0.25)');
+      haloGrad.addColorStop(0, `rgba(${trailRgb}, 0.72)`);
+      haloGrad.addColorStop(0.45, `rgba(${haloRgb}, 0.25)`);
       haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       starCtx.fillStyle = haloGrad;
       starCtx.beginPath();
       starCtx.arc(c.x, c.y, 32, 0, Math.PI * 2);
       starCtx.fill();
 
-      // Target reticle ring
       const pulseR = 20 + Math.sin(c.age * 5) * 3;
       starCtx.save();
       starCtx.beginPath();
       starCtx.arc(c.x, c.y, pulseR, 0, Math.PI * 2);
-      starCtx.strokeStyle = isPlasma ? 'rgba(244, 114, 182, 0.6)' : 'rgba(250, 204, 21, 0.6)';
+      starCtx.strokeStyle = `rgba(${trailRgb}, 0.62)`;
       starCtx.lineWidth = 1.4;
       starCtx.setLineDash([4, 4]);
       starCtx.stroke();
       starCtx.restore();
 
-      // Comet nucleus
       starCtx.beginPath();
       starCtx.arc(c.x, c.y, 7.5, 0, Math.PI * 2);
       starCtx.fillStyle = coreColor;
@@ -357,13 +596,11 @@
       starCtx.fillStyle = '#ffffff';
       starCtx.fill();
 
-      // Remove if off-screen
       if (c.x < -70 || c.x > viewW + 70 || c.y < -70 || c.y > viewH + 70) {
         comets.splice(i, 1);
       }
     }
 
-    // Canvas sparks from caught comets
     for (let i = canvasSparks.length - 1; i >= 0; i--) {
       const sp = canvasSparks[i];
       sp.life -= dt;
@@ -392,6 +629,7 @@
   // ─── Formatting ───────────────────────────────────────
   function formatNum(n) {
     if (!Number.isFinite(n) || n < 0) return '0';
+    if (n >= 1e15) return (n / 1e15).toFixed(2).replace(/\.00$/, '') + 'Q';
     if (n >= 1e12) return (n / 1e12).toFixed(2).replace(/\.00$/, '') + 'T';
     if (n >= 1e9)  return (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
     if (n >= 1e6)  return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
@@ -412,9 +650,46 @@
     return `${remS}s`;
   }
 
-  // ─── Game Calculations ────────────────────────────────
-  function getPrestigeMultiplier() {
-    return 1 + state.prestigeCrystals * PRESTIGE_CRYSTAL_BONUS;
+  function getSectorName(sectorNum) {
+    const s = Math.max(1, Math.floor(sectorNum));
+    if (s <= SECTOR_NAMES.length) return SECTOR_NAMES[s - 1];
+    const idx = (s - SECTOR_NAMES.length - 1) % DEEP_SECTOR_NAMES.length;
+    const cycle = Math.floor((s - SECTOR_NAMES.length - 1) / DEEP_SECTOR_NAMES.length) + 1;
+    return cycle > 1 ? `${DEEP_SECTOR_NAMES[idx]} ${cycle}` : DEEP_SECTOR_NAMES[idx];
+  }
+
+  function getSectorOreMultiplier(sectorNum) {
+    return Math.pow(1.35, Math.max(0, sectorNum - 1));
+  }
+
+  function getSectorRichness(sectorNum) {
+    return 1 + Math.max(0, sectorNum - 1) * 0.60;
+  }
+
+  function getDepthThresholds(sectorNum) {
+    const scale = Math.pow(6, Math.max(0, sectorNum - 1));
+    return BASE_DEPTH_THRESHOLDS.map(t => Math.floor(t * scale));
+  }
+
+  // ─── Exo-Lab & Economy Calculations ───────────────────
+  function getExoRank(id) {
+    return (state.exoUpgrades && state.exoUpgrades[id]) || 0;
+  }
+
+  function getGlobalCreditMultiplier() {
+    const unspentMult = 1 + state.prestigeCrystals * UNSPENT_CRYSTAL_BONUS;
+    const exoYieldMult = 1 + getExoRank('crystal_yield') * 0.08;
+    const sectorMult = getSectorOreMultiplier(state.sector);
+    return unspentMult * exoYieldMult * sectorMult;
+  }
+
+  function getFleetCostGrowthFactor() {
+    return Math.max(0.8, 1 - getExoRank('alloy_eff') * 0.02);
+  }
+
+  function getEffectiveCostMult(upDef, isFleet) {
+    if (!isFleet) return upDef.costMult;
+    return 1 + (upDef.costMult - 1) * getFleetCostGrowthFactor();
   }
 
   function getResonanceTierIndex() {
@@ -425,20 +700,33 @@
   }
 
   function getResonanceMultiplier() {
-    return RESONANCE_TIERS[getResonanceTierIndex()].mult;
+    const tierIdx = getResonanceTierIndex();
+    if (tierIdx === 3) {
+      return 3.0 + getExoRank('overdrive_coils') * 0.25;
+    }
+    return RESONANCE_TIERS[tierIdx].mult;
   }
 
   function getFrenzyMultiplier() {
     return frenzyTimeLeft > 0 ? FRENZY_MULT : 1;
   }
 
-  function getMilestoneMultiplier(owned) {
-    let mult = 1;
+  function getMilestoneBase() {
+    return 2.0 + getExoRank('milestone_boost') * 0.1;
+  }
+
+  function getMilestoneCount(owned) {
+    let count = 0;
     for (let i = 0; i < RIG_MILESTONES.length; i++) {
-      if (owned >= RIG_MILESTONES[i]) mult *= 2;
+      if (owned >= RIG_MILESTONES[i]) count++;
       else break;
     }
-    return mult;
+    return count;
+  }
+
+  function getMilestoneMultiplier(owned) {
+    const tiers = getMilestoneCount(owned);
+    return tiers > 0 ? Math.pow(getMilestoneBase(), tiers) : 1;
   }
 
   function getNextMilestone(owned) {
@@ -451,6 +739,15 @@
     return { prev: prev, next: null };
   }
 
+  function computeTotalFleetMilestones(upgradesMap) {
+    const u = upgradesMap || state.upgrades;
+    let total = 0;
+    FLEET_UPGRADES.forEach(def => {
+      total += getMilestoneCount(u[def.id] || 0);
+    });
+    return total;
+  }
+
   function computePassiveCPS(upgradesMap) {
     const u = upgradesMap || state.upgrades;
     const drills = u.drill || 0;
@@ -458,16 +755,21 @@
     const refineries = u.refinery || 0;
     const probes = u.deepcore || 0;
     const quantums = u.quantum || 0;
+    const singularities = u.singularity || 0;
+    const stabilizers = u.stabilizer || 0;
 
-    const drillGlobalMult = 1 + drills * 0.005;
-    const quantumGlobalMult = 1 + quantums * 0.04;
-    const probeBoost = 1 + probes * 0.06;
-    const excavatorBoost = 1 + excavators * 0.04;
-    const refineryBoost = 1 + refineries * 0.03;
+    const drillGlobalMult = 1 + drills * 0.004;
+    const quantumGlobalMult = 1 + quantums * 0.03;
+    const singularityGlobalMult = 1 + singularities * 0.05;
+    const stabilizerGlobalMult = 1 + stabilizers * 0.025 * state.depth;
+
+    const probeBoost = 1 + probes * 0.05;
+    const excavatorBoost = 1 + excavators * 0.03;
+    const refineryBoost = 1 + refineries * 0.025;
+    const dysonMilestoneBoost = 1 + computeTotalFleetMilestones(u) * 0.08;
 
     let rawCPS = 0;
-    UPGRADES.forEach(def => {
-      if (!def.cps) return;
+    FLEET_UPGRADES.forEach(def => {
       const owned = u[def.id] || 0;
       if (owned <= 0) return;
 
@@ -478,22 +780,25 @@
         rigSynergy = excavatorBoost * probeBoost;
       } else if (def.id === 'deepcore' || def.id === 'quantum') {
         rigSynergy = refineryBoost;
+      } else if (def.id === 'dyson') {
+        rigSynergy = dysonMilestoneBoost;
       }
 
       rawCPS += owned * def.cps * getMilestoneMultiplier(owned) * rigSynergy;
     });
 
-    return rawCPS * drillGlobalMult * quantumGlobalMult * getPrestigeMultiplier();
+    return rawCPS * drillGlobalMult * quantumGlobalMult * singularityGlobalMult * stabilizerGlobalMult * getGlobalCreditMultiplier();
   }
 
   function computeBaseTap(upgradesMap) {
     const u = upgradesMap || state.upgrades;
     const scanners = u.scanner || 0;
     const quantums = u.quantum || 0;
-    const quantumGlobalMult = 1 + quantums * 0.04;
+    const singularities = u.singularity || 0;
+    const globalTapBoost = (1 + quantums * 0.03) * (1 + singularities * 0.05) * getGlobalCreditMultiplier();
 
-    const directTap = (1 + scanners * getMilestoneMultiplier(scanners)) * quantumGlobalMult * getPrestigeMultiplier();
-    const cpsTap = computePassiveCPS(u) * (scanners * 0.01);
+    const directTap = (1 + scanners * getMilestoneMultiplier(scanners)) * globalTapBoost;
+    const cpsTap = computePassiveCPS(u) * (scanners * 0.008);
     return directTap + cpsTap;
   }
 
@@ -505,25 +810,27 @@
     return computePassiveCPS(state.upgrades) * getFrenzyMultiplier();
   }
 
-  function getUnitCost(upDef, index) {
-    return Math.floor(upDef.baseCost * Math.pow(upDef.costMult, index));
+  function getUnitCost(upDef, index, isFleet) {
+    const mult = getEffectiveCostMult(upDef, isFleet);
+    return Math.floor(upDef.baseCost * Math.pow(mult, index));
   }
 
-  function getBulkCost(upDef, count, startOwned) {
-    const start = startOwned !== undefined ? startOwned : (state.upgrades[upDef.id] || 0);
+  function getBulkCost(upDef, count, isFleet) {
+    const start = state.upgrades[upDef.id] || 0;
     let total = 0;
     for (let i = 0; i < count; i++) {
-      total += getUnitCost(upDef, start + i);
+      total += getUnitCost(upDef, start + i, isFleet);
     }
     return total;
   }
 
-  function getMaxAffordable(upDef) {
+  function getMaxAffordable(upDef, isFleet) {
     const owned = state.upgrades[upDef.id] || 0;
+    const maxCap = upDef.maxLevel ? Math.max(0, upDef.maxLevel - owned) : 1000;
     let total = 0;
     let count = 0;
-    while (count < 1000) {
-      const next = getUnitCost(upDef, owned + count);
+    while (count < maxCap) {
+      const next = getUnitCost(upDef, owned + count, isFleet);
       if (total + next > state.credits) break;
       total += next;
       count++;
@@ -531,34 +838,65 @@
     return { count: count, cost: total };
   }
 
-  function getPurchasePlan(upDef) {
+  function getPurchasePlan(upDef, isFleet) {
+    const owned = state.upgrades[upDef.id] || 0;
+    if (upDef.maxLevel && owned >= upDef.maxLevel) {
+      return { qty: 0, cost: 0, canBuy: false, showQtyBadge: false, isMaxed: true };
+    }
+
     const mode = state.buyMode || '1';
     if (mode === 'max') {
-      const maxInfo = getMaxAffordable(upDef);
+      const maxInfo = getMaxAffordable(upDef, isFleet);
       if (maxInfo.count >= 1) {
-        return { qty: maxInfo.count, cost: maxInfo.cost, canBuy: true, showQtyBadge: true };
+        return { qty: maxInfo.count, cost: maxInfo.cost, canBuy: true, showQtyBadge: true, isMaxed: false };
       }
-      return { qty: 1, cost: getBulkCost(upDef, 1), canBuy: false, showQtyBadge: false };
+      return { qty: 1, cost: getBulkCost(upDef, 1, isFleet), canBuy: false, showQtyBadge: false, isMaxed: false };
     }
-    const qty = mode === '10' ? 10 : 1;
-    const cost = getBulkCost(upDef, qty);
-    return { qty: qty, cost: cost, canBuy: state.credits >= cost, showQtyBadge: qty > 1 };
+
+    const targetQty = mode === '10' ? 10 : 1;
+    const qty = upDef.maxLevel ? Math.min(targetQty, upDef.maxLevel - owned) : targetQty;
+    const cost = getBulkCost(upDef, qty, isFleet);
+    return { qty: qty, cost: cost, canBuy: state.credits >= cost, showQtyBadge: qty > 1, isMaxed: false };
+  }
+
+  function getExoUpgradeCost(exoDef, rank) {
+    return Math.floor(exoDef.baseCost * Math.pow(exoDef.costMult, rank));
+  }
+
+  function countAffordableExo() {
+    let count = 0;
+    EXO_UPGRADES.forEach(def => {
+      const rank = getExoRank(def.id);
+      if (rank >= def.maxRank) return;
+      if (state.prestigeCrystals >= getExoUpgradeCost(def, rank)) count++;
+    });
+    return count;
+  }
+
+  function getCrystalMultiplier() {
+    const sectorRichness = getSectorRichness(state.sector);
+    const spectroMult = 1 + getExoRank('spectrometry') * 0.12;
+    const singularityMult = 1 + (state.upgrades.singularity || 0) * 0.08;
+    return sectorRichness * spectroMult * singularityMult;
   }
 
   function getPendingCrystals() {
-    if (state.runCredits < PRESTIGE_BASE_CREDITS) return 0;
-    return Math.floor(Math.sqrt(state.runCredits / PRESTIGE_BASE_CREDITS));
+    if (state.runCredits < WARP_THRESHOLD) return 0;
+    const base = Math.cbrt(state.runCredits / WARP_THRESHOLD);
+    return Math.max(1, Math.floor(base * getCrystalMultiplier()));
   }
 
   function getNextCrystalThreshold(currentPending) {
-    const next = currentPending + 1;
-    return PRESTIGE_BASE_CREDITS * next * next;
+    const mult = getCrystalMultiplier();
+    const neededBase = (currentPending + 1) / mult;
+    return Math.ceil(WARP_THRESHOLD * Math.pow(neededBase, 3));
   }
 
   function updateDepth(silent) {
+    const thresholds = getDepthThresholds(state.sector);
     let d = 1;
-    for (let i = DEPTH_TIERS.length - 1; i >= 0; i--) {
-      if (state.runCredits >= DEPTH_TIERS[i].threshold) {
+    for (let i = thresholds.length - 1; i >= 0; i--) {
+      if (state.sectorCredits >= thresholds[i]) {
         d = i + 1;
         break;
       }
@@ -568,7 +906,7 @@
       state.depth = d;
       updateAsteroidVisual();
       if (increased && !silent) {
-        const tierInfo = DEPTH_TIERS[Math.min(d, DEPTH_TIERS.length) - 1];
+        const tierInfo = DEPTH_PALETTES[Math.min(d, DEPTH_PALETTES.length) - 1];
         showToast(`⛏️ Depth ${d} Reached — ${tierInfo.name}!`);
         if (window.AMAudio) window.AMAudio.playDepthUp(d);
       }
@@ -582,17 +920,18 @@
       $asteroid.classList.toggle(`asteroid--tier-${i}`, i === tierNum);
     }
 
-    const tierInfo = DEPTH_TIERS[Math.min(state.depth, DEPTH_TIERS.length) - 1];
+    const tierInfo = DEPTH_PALETTES[Math.min(state.depth, DEPTH_PALETTES.length) - 1];
     $glow.style.background = `radial-gradient(circle, ${tierInfo.colors[0]}3a, transparent 70%)`;
   }
 
   function renderResonance() {
     const tierIdx = getResonanceTierIndex();
     const tier = RESONANCE_TIERS[tierIdx];
+    const activeMult = getResonanceMultiplier();
 
     $resonanceFill.style.width = `${resonance.toFixed(1)}%`;
     $resonanceTier.textContent = tier.label;
-    $resonanceMult.textContent = `×${tier.mult.toFixed(1)}`;
+    $resonanceMult.textContent = `×${activeMult.toFixed(activeMult % 1 === 0 ? 1 : 2)}`;
 
     $resonanceWrap.classList.remove('resonance--surge', 'resonance--hyper', 'resonance--overdrive');
     if (tier.cls) $resonanceWrap.classList.add(tier.cls);
@@ -602,20 +941,22 @@
   }
 
   function renderDepthProgress() {
-    const curIdx = Math.min(state.depth - 1, DEPTH_TIERS.length - 1);
-    const curTier = DEPTH_TIERS[curIdx];
-    const nextTier = DEPTH_TIERS[curIdx + 1];
+    const thresholds = getDepthThresholds(state.sector);
+    const curIdx = Math.min(state.depth - 1, DEPTH_PALETTES.length - 1);
+    const curTier = DEPTH_PALETTES[curIdx];
+    const nextTier = DEPTH_PALETTES[curIdx + 1];
+    const nextThreshold = thresholds[curIdx + 1];
 
-    if (!nextTier) {
-      $depthProgText.textContent = `Depth ${state.depth} · ${curTier.name} — Max Core Depth Reached`;
+    if (!nextTier || nextThreshold === undefined) {
+      $depthProgText.textContent = `Core Breached — Sector ${state.sector + 1} Ready`;
       $depthProgFill.style.width = '100%';
       return;
     }
 
-    const span = nextTier.threshold - curTier.threshold;
-    const progress = Math.max(0, Math.min(1, (state.runCredits - curTier.threshold) / span));
-    const remaining = Math.max(0, nextTier.threshold - state.runCredits);
-    $depthProgText.textContent = `Depth ${state.depth} · ${curTier.name} — ${formatNum(remaining)} to ${nextTier.name}`;
+    const span = nextThreshold - thresholds[curIdx];
+    const progress = span > 0 ? Math.max(0, Math.min(1, (state.sectorCredits - thresholds[curIdx]) / span)) : 0;
+    const remaining = Math.max(0, nextThreshold - state.sectorCredits);
+    $depthProgText.textContent = `Next: ${nextTier.name} — ${formatNum(remaining)} 🪙`;
     $depthProgFill.style.width = `${(progress * 100).toFixed(1)}%`;
   }
 
@@ -626,32 +967,46 @@
     }
     $frenzyBanner.hidden = false;
     $frenzyTimer.textContent = `${frenzyTimeLeft.toFixed(1)}s`;
-    $frenzyBar.style.width = `${Math.max(0, Math.min(100, (frenzyTimeLeft / FRENZY_DURATION) * 100)).toFixed(1)}%`;
+    const denom = Math.max(1, frenzyMaxTime);
+    $frenzyBar.style.width = `${Math.max(0, Math.min(100, (frenzyTimeLeft / denom) * 100)).toFixed(1)}%`;
   }
 
   function renderPrestigePanel() {
-    const visible = state.runCredits >= 1000 || state.prestigeCount > 0;
+    const visible = state.runCredits >= 5000 || state.prestigeCount > 0 || state.sector > 1 || state.prestigeCrystals > 0;
     $prestigePanel.hidden = !visible;
     if (!visible) return;
 
-    const sectorNum = state.prestigeCount + 1;
-    const bonusPct = Math.round(state.prestigeCrystals * PRESTIGE_CRYSTAL_BONUS * 100);
+    const sectorName = getSectorName(state.sector);
+    const oreMult = getSectorOreMultiplier(state.sector);
+    const richness = getSectorRichness(state.sector);
+    const unspentPct = Math.round(state.prestigeCrystals * UNSPENT_CRYSTAL_BONUS * 100);
     const pending = getPendingCrystals();
 
-    $prestigeSector.textContent = `Sector ${sectorNum} · Deep Belt`;
-    $prestigeSummary.textContent = `Owned: ${formatNum(state.prestigeCrystals)} Exo-Crystal${state.prestigeCrystals === 1 ? '' : 's'} (+${bonusPct}% global yield)`;
+    if (state.sector === 1) {
+      $prestigeSector.textContent = `Sector 1 · ${sectorName}`;
+    } else {
+      $prestigeSector.textContent = `Sector ${state.sector} · ${sectorName} · ×${oreMult.toFixed(2)} Ore · ${richness.toFixed(1)}× 💎`;
+    }
+
+    $prestigeSummary.textContent = `Unspent: ${formatNum(state.prestigeCrystals)} 💎 (+${unspentPct}% passive) · Spend in Exo-Lab`;
 
     if (pending > 0) {
       const nextAt = getNextCrystalThreshold(pending);
-      $prestigeGain.textContent = `Ready to claim +${pending} Exo-Crystal${pending === 1 ? '' : 's'} (next at ${formatNum(nextAt)} credits)`;
+      $prestigeGain.textContent = `Return to Base for +${pending} 💎 (next at ${formatNum(nextAt)} 🪙)`;
       $btnPrestige.disabled = false;
-      $btnPrestige.textContent = `Warp to Sector ${sectorNum + 1} (+${pending})`;
+      $btnPrestige.textContent = `Return to Base (+${pending} 💎)`;
     } else {
-      const need = Math.max(0, PRESTIGE_BASE_CREDITS - state.runCredits);
-      $prestigeGain.textContent = `Mine ${formatNum(need)} more sector credits to claim +1 Exo-Crystal`;
+      const need = Math.max(0, WARP_THRESHOLD - state.runCredits);
+      $prestigeGain.textContent = `Mine ${formatNum(need)} more 🪙 this expedition to earn +1 💎`;
       $btnPrestige.disabled = true;
-      $btnPrestige.textContent = `Warp to Sector ${sectorNum + 1}`;
+      $btnPrestige.textContent = 'Return to Base (+0 💎)';
     }
+
+    const canAdvance = state.depth >= 6;
+    $btnAdvanceSector.disabled = !canAdvance;
+    $btnAdvanceSector.textContent = canAdvance
+      ? `Warp → Sector ${state.sector + 1}`
+      : `Unlock Sector ${state.sector + 1} (Depth 6)`;
   }
 
   // ─── Mining Strike & Particles ────────────────────────
@@ -664,8 +1019,8 @@
   }
 
   function performMineStrike(clientX, clientY) {
-    // Build Laser Resonance heat
-    resonance = Math.min(100, resonance + 9.5);
+    const heatPerTap = 9.5 + (state.upgrades.focuser || 0) * 0.8;
+    resonance = Math.min(100, resonance + heatPerTap);
     resonanceGrace = 0.45;
     const newTier = getResonanceTierIndex();
     if (newTier > lastResonanceTier && window.AMAudio) {
@@ -675,16 +1030,15 @@
 
     const val = getClickValue();
     state.credits += val;
+    state.sectorCredits += val;
     state.runCredits += val;
     state.totalCredits += val;
     state.totalClicks++;
 
-    // Audio
     if (window.AMAudio) {
       window.AMAudio.playMineHit(resonance / 100, state.depth);
     }
 
-    // Shake + press bounce
     $asteroid.classList.remove('asteroid--shake');
     void $asteroid.offsetWidth;
     $asteroid.classList.add('asteroid--shake');
@@ -711,7 +1065,7 @@
   }
 
   function spawnParticles(clientX, clientY) {
-    const tierInfo = DEPTH_TIERS[Math.min(state.depth, DEPTH_TIERS.length) - 1];
+    const tierInfo = DEPTH_PALETTES[Math.min(state.depth, DEPTH_PALETTES.length) - 1];
     const colors = tierInfo.colors;
     const rect = $zone.getBoundingClientRect();
     const cx = clientX - rect.left;
@@ -739,7 +1093,7 @@
   }
 
   function spawnDirectionalOrbs(clientX, clientY) {
-    const tierInfo = DEPTH_TIERS[Math.min(state.depth, DEPTH_TIERS.length) - 1];
+    const tierInfo = DEPTH_PALETTES[Math.min(state.depth, DEPTH_PALETTES.length) - 1];
     const zoneRect = $zone.getBoundingClientRect();
     const hudRect = $creditsItem.getBoundingClientRect();
 
@@ -772,17 +1126,35 @@
     const rect = $zone.getBoundingClientRect();
     const cx = clientX - rect.left;
     const cy = clientY - rect.top;
-    const tierInfo = DEPTH_TIERS[Math.min(state.depth, DEPTH_TIERS.length) - 1];
-    const color = frenzyTimeLeft > 0 ? '#facc15' : tierInfo.colors[0];
+    const tierInfo = DEPTH_PALETTES[Math.min(state.depth, DEPTH_PALETTES.length) - 1];
 
     const el = document.createElement('div');
-    el.className = 'float-text';
+    el.className = 'float-text' + (frenzyTimeLeft > 0 ? ' float-text--frenzy' : '');
     el.textContent = '+' + formatNum(val);
     el.style.left = cx + 'px';
     el.style.top = (cy - 12) + 'px';
-    el.style.color = color;
+    el.style.setProperty('--float-glow', frenzyTimeLeft > 0 ? '#facc15' : tierInfo.colors[0]);
     $zone.appendChild(el);
     setTimeout(() => el.remove(), 800);
+  }
+
+  function triggerOrbitalLaserPulse() {
+    const owned = state.upgrades.orbital || 0;
+    if (owned <= 0) return;
+
+    const heatGain = 2.5 + Math.min(owned, 20) * 0.5;
+    resonance = Math.min(100, resonance + heatGain);
+    resonanceGrace = Math.max(resonanceGrace, 0.25);
+    const newTier = getResonanceTierIndex();
+    if (newTier > lastResonanceTier && window.AMAudio) {
+      window.AMAudio.playResonanceUp(newTier);
+    }
+    lastResonanceTier = newTier;
+
+    const r = $asteroid.getBoundingClientRect();
+    const cx = r.left + r.width * (0.35 + Math.random() * 0.3);
+    const cy = r.top + r.height * (0.35 + Math.random() * 0.3);
+    spawnParticles(cx, cy);
   }
 
   // ─── Comet Interception ───────────────────────────────
@@ -807,21 +1179,31 @@
     state.cometsCaught++;
     if (window.AMAudio) window.AMAudio.playCometCatch(c.type);
 
-    if (c.type === 'gold') {
+    const beaconBonus = 1 + (state.upgrades.beacon || 0) * 0.1;
+
+    if (c.type === 'crystal') {
+      const crystalDrop = 1 + Math.floor(state.sector / 2);
+      state.prestigeCrystals += crystalDrop;
+      spawnCanvasBurst(c.x, c.y, '#38bdf8', 30);
+      showToast(`💎 Crystal Comet! +${crystalDrop} Exo-Crystal${crystalDrop === 1 ? '' : 's'}`, 'prestige');
+    } else if (c.type === 'gold') {
       const burst = Math.max(
         25,
-        Math.floor(computePassiveCPS(state.upgrades) * 25 + computeBaseTap(state.upgrades) * 20)
+        Math.floor((computePassiveCPS(state.upgrades) * 25 + computeBaseTap(state.upgrades) * 20) * beaconBonus)
       );
       state.credits += burst;
+      state.sectorCredits += burst;
       state.runCredits += burst;
       state.totalCredits += burst;
       spawnCanvasBurst(c.x, c.y, '#facc15', 26);
-      showToast(`☄️ Mineral Comet! +${formatNum(burst)} Credits`, 'comet');
+      showToast(`☄️ Mineral Comet! +${formatNum(burst)} 🪙`, 'comet');
       updateDepth(false);
     } else {
-      frenzyTimeLeft = FRENZY_DURATION;
+      const dur = BASE_FRENZY_DURATION + (state.upgrades.beacon || 0) * 0.5 + getExoRank('plasma_contain') * 1.5;
+      frenzyMaxTime = dur;
+      frenzyTimeLeft = dur;
       spawnCanvasBurst(c.x, c.y, '#f472b6', 28);
-      showToast('☄️ Plasma Comet! ×5 Mining Frenzy for 15s!', 'comet');
+      showToast(`☄️ Plasma Comet! ×5 Mining Frenzy for ${dur.toFixed(1)}s!`, 'comet');
       renderFrenzyBanner();
     }
 
@@ -853,20 +1235,23 @@
   }, { passive: true });
 
   // ─── Upgrade Handling ─────────────────────────────────
-  function buyUpgrade(upDef) {
-    const plan = getPurchasePlan(upDef);
+  function buyCreditUpgrade(upDef, isFleet) {
+    if (isFleet && state.sector < (upDef.unlockSector || 1)) return false;
+
+    const plan = getPurchasePlan(upDef, isFleet);
     if (!plan.canBuy || plan.qty <= 0) return false;
 
     const prevOwned = state.upgrades[upDef.id] || 0;
-    const prevMult = getMilestoneMultiplier(prevOwned);
+    const supportsMilestones = isFleet || upDef.hasMilestones;
+    const prevMult = supportsMilestones ? getMilestoneMultiplier(prevOwned) : 1;
     const nextOwned = prevOwned + plan.qty;
-    const nextMult = getMilestoneMultiplier(nextOwned);
+    const nextMult = supportsMilestones ? getMilestoneMultiplier(nextOwned) : 1;
 
     state.credits -= plan.cost;
     state.upgrades[upDef.id] = nextOwned;
 
-    if (nextMult > prevMult) {
-      showToast(`⚡ ${upDef.name} Overclock! ×${nextMult} output at ${nextOwned} owned`, 'prestige');
+    if (supportsMilestones && nextMult > prevMult) {
+      showToast(`⚡ ${upDef.name} Overclock! ×${formatNum(nextMult)} output at ${nextOwned} owned`, 'prestige');
       if (window.AMAudio) window.AMAudio.playResonanceUp(2);
     } else if (window.AMAudio) {
       window.AMAudio.playUpgradeBuy();
@@ -878,9 +1263,25 @@
     return true;
   }
 
+  function buyExoUpgrade(exoDef) {
+    const rank = getExoRank(exoDef.id);
+    if (rank >= exoDef.maxRank) return false;
+
+    const cost = getExoUpgradeCost(exoDef, rank);
+    if (state.prestigeCrystals < cost) return false;
+
+    state.prestigeCrystals -= cost;
+    state.exoUpgrades[exoDef.id] = rank + 1;
+
+    if (window.AMAudio) window.AMAudio.playResonanceUp(1);
+    renderHUD();
+    renderUpgrades();
+    save();
+    return true;
+  }
+
   function setBuyMode(mode) {
-    if (!BUY_MODES.includes(mode)) return;
-    if (state.buyMode === mode) return;
+    if (!BUY_MODES.includes(mode) || state.buyMode === mode) return;
     state.buyMode = mode;
     if (window.AMAudio) window.AMAudio.playUiClick();
     syncBuyModeUI();
@@ -889,8 +1290,7 @@
 
   function cycleBuyMode() {
     const idx = BUY_MODES.indexOf(state.buyMode || '1');
-    const next = BUY_MODES[(idx + 1) % BUY_MODES.length];
-    setBuyMode(next);
+    setBuyMode(BUY_MODES[(idx + 1) % BUY_MODES.length]);
   }
 
   function syncBuyModeUI() {
@@ -903,64 +1303,122 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    $buyMode.hidden = state.activeTab === 'exolab';
+  }
+
+  function setActiveTab(tab) {
+    if (!OPS_TABS.includes(tab) || state.activeTab === tab) return;
+    state.activeTab = tab;
+    if (window.AMAudio) window.AMAudio.playUiClick();
+    syncTabUI();
+    renderUpgrades();
+  }
+
+  function syncTabUI() {
+    const tab = OPS_TABS.includes(state.activeTab) ? state.activeTab : 'fleet';
+    const tabMap = { fleet: $tabFleet, rig: $tabRig, exolab: $tabExolab };
+    OPS_TABS.forEach(t => {
+      const btn = tabMap[t];
+      if (!btn) return;
+      const active = tab === t;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    if (tab === 'fleet') {
+      $opsSubtitle.textContent = 'Automated fleet · mines 24/7 with cross-rig synergies';
+    } else if (tab === 'rig') {
+      $opsSubtitle.textContent = 'Active laser, resonance & run utility upgrades';
+    } else {
+      const unspentPct = Math.round(state.prestigeCrystals * UNSPENT_CRYSTAL_BONUS * 100);
+      $opsSubtitle.textContent = `Permanent Exo-Crystal research · Unspent: 💎 ${formatNum(state.prestigeCrystals)} (+${unspentPct}% passive)`;
+    }
+
+    syncBuyModeUI();
   }
 
   $btnBuy1.addEventListener('click', () => setBuyMode('1'));
   $btnBuy10.addEventListener('click', () => setBuyMode('10'));
   $btnBuyMax.addEventListener('click', () => setBuyMode('max'));
+  $tabFleet.addEventListener('click', () => setActiveTab('fleet'));
+  $tabRig.addEventListener('click', () => setActiveTab('rig'));
+  $tabExolab.addEventListener('click', () => setActiveTab('exolab'));
 
   // ─── Rendering ────────────────────────────────────────
   function renderHUD() {
-    const tierInfo = DEPTH_TIERS[Math.min(state.depth, DEPTH_TIERS.length) - 1];
+    const tierInfo = DEPTH_PALETTES[Math.min(state.depth, DEPTH_PALETTES.length) - 1];
     $credits.textContent = formatNum(state.credits);
     $depth.textContent = state.depth;
     $depthName.textContent = tierInfo.name;
     $depthName.style.color = tierInfo.colors[0];
     $cps.textContent = formatNum(getCPS());
 
-    const showCrystals = state.prestigeCrystals > 0 || state.prestigeCount > 0;
+    const totalExoSpent = Object.values(state.exoUpgrades || {}).reduce((a, b) => a + b, 0);
+    const showCrystals = state.prestigeCrystals > 0 || state.prestigeCount > 0 || totalExoSpent > 0;
     $crystalsItem.hidden = !showCrystals;
     if (showCrystals) {
       $crystals.textContent = formatNum(state.prestigeCrystals);
-      $crystalsBonus.textContent = `+${Math.round(state.prestigeCrystals * PRESTIGE_CRYSTAL_BONUS * 100)}%`;
+      const totalBonusPct = Math.round((getGlobalCreditMultiplier() - 1) * 100);
+      $crystalsBonus.textContent = `+${totalBonusPct}% yield`;
+    }
+
+    const affordableExo = countAffordableExo();
+    $tabExolabBadge.hidden = affordableExo === 0;
+    if (affordableExo > 0) $tabExolabBadge.textContent = affordableExo;
+
+    if (state.activeTab === 'exolab') {
+      const unspentPct = Math.round(state.prestigeCrystals * UNSPENT_CRYSTAL_BONUS * 100);
+      $opsSubtitle.textContent = `Permanent Exo-Crystal research · Unspent: 💎 ${formatNum(state.prestigeCrystals)} (+${unspentPct}% passive)`;
     }
 
     renderDepthProgress();
     renderPrestigePanel();
   }
 
+  function createUpgradeCardElement(id) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'upgrade-card';
+    card.id = 'upgrade-' + id;
+    card.innerHTML = `
+      <div class="upgrade-card__icon"></div>
+      <div class="upgrade-card__info">
+        <div class="upgrade-card__name"></div>
+        <div class="upgrade-card__desc"></div>
+        <div class="upgrade-card__meta">
+          <span class="upgrade-card__yield"></span>
+          <span class="upgrade-card__mult" hidden></span>
+          <span class="upgrade-card__milestone"></span>
+        </div>
+      </div>
+      <div class="upgrade-card__right">
+        <span class="upgrade-card__qty" hidden></span>
+        <div class="upgrade-card__cost"></div>
+        <div class="upgrade-card__count"></div>
+      </div>
+      <div class="upgrade-card__bar" aria-hidden="true">
+        <div class="upgrade-card__bar-fill"></div>
+      </div>
+    `;
+    return card;
+  }
+
+  let renderedTab = null;
+
   function renderUpgrades() {
-    if ($list.children.length !== UPGRADES.length) {
+    const tab = OPS_TABS.includes(state.activeTab) ? state.activeTab : 'fleet';
+    const items = tab === 'fleet' ? FLEET_UPGRADES : (tab === 'rig' ? RIG_UPGRADES : EXO_UPGRADES);
+
+    if (renderedTab !== tab || $list.children.length !== items.length) {
+      renderedTab = tab;
       $list.innerHTML = '';
-      UPGRADES.forEach(upDef => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'upgrade-card';
-        card.id = 'upgrade-' + upDef.id;
-        card.innerHTML = `
-          <div class="upgrade-card__icon">${upDef.icon}</div>
-          <div class="upgrade-card__info">
-            <div class="upgrade-card__name-row">
-              <span class="upgrade-card__name">${upDef.name}</span>
-              <span class="upgrade-card__mult" hidden></span>
-              <span class="upgrade-card__qty" hidden></span>
-            </div>
-            <div class="upgrade-card__desc">${upDef.desc}</div>
-            <div class="upgrade-card__meta">
-              <span class="upgrade-card__yield"></span>
-              <span class="upgrade-card__milestone"></span>
-            </div>
-          </div>
-          <div class="upgrade-card__right">
-            <div class="upgrade-card__cost"></div>
-            <div class="upgrade-card__count"></div>
-          </div>
-          <div class="upgrade-card__bar" aria-hidden="true">
-            <div class="upgrade-card__bar-fill"></div>
-          </div>
-        `;
+      items.forEach(def => {
+        const card = createUpgradeCardElement(def.id);
         card.addEventListener('click', () => {
-          if (buyUpgrade(upDef)) {
+          const ok = tab === 'exolab'
+            ? buyExoUpgrade(def)
+            : buyCreditUpgrade(def, tab === 'fleet');
+          if (ok) {
             card.classList.remove('upgrade-card--flash');
             void card.offsetWidth;
             card.classList.add('upgrade-card--flash');
@@ -970,32 +1428,94 @@
       });
     }
 
+    if (tab === 'exolab') {
+      EXO_UPGRADES.forEach(exoDef => {
+        const card = document.getElementById('upgrade-' + exoDef.id);
+        if (!card) return;
+        const rank = getExoRank(exoDef.id);
+        const isMaxed = rank >= exoDef.maxRank;
+        const cost = isMaxed ? 0 : getExoUpgradeCost(exoDef, rank);
+        const canBuy = !isMaxed && state.prestigeCrystals >= cost;
+
+        card.querySelector('.upgrade-card__icon').textContent = exoDef.icon;
+        card.querySelector('.upgrade-card__name').textContent = exoDef.name;
+        card.querySelector('.upgrade-card__desc').textContent = exoDef.desc;
+        card.querySelector('.upgrade-card__yield').textContent = exoDef.formatEffect(rank);
+        card.querySelector('.upgrade-card__mult').hidden = true;
+        card.querySelector('.upgrade-card__milestone').textContent = isMaxed ? 'Maxed' : `Next: ${exoDef.formatEffect(rank + 1)}`;
+        card.querySelector('.upgrade-card__qty').hidden = true;
+        card.querySelector('.upgrade-card__cost').textContent = isMaxed ? 'MAXED' : `💎 ${formatNum(cost)}`;
+        card.querySelector('.upgrade-card__count').textContent = `Rank ${rank}/${exoDef.maxRank}`;
+        card.querySelector('.upgrade-card__bar-fill').style.width = `${((rank / exoDef.maxRank) * 100).toFixed(1)}%`;
+
+        card.classList.add('upgrade-card--exo');
+        card.classList.remove('upgrade-card--teaser');
+        card.classList.toggle('upgrade-card--maxed', isMaxed);
+        card.classList.toggle('upgrade-card--locked', !isMaxed && !canBuy);
+        card.disabled = isMaxed || !canBuy;
+      });
+      return;
+    }
+
+    const isFleet = tab === 'fleet';
     const baseCPSNow = computePassiveCPS(state.upgrades);
     const baseTapNow = computeBaseTap(state.upgrades);
 
-    UPGRADES.forEach(upDef => {
+    items.forEach(upDef => {
       const card = document.getElementById('upgrade-' + upDef.id);
       if (!card) return;
-      const owned = state.upgrades[upDef.id] || 0;
-      const plan = getPurchasePlan(upDef);
-      const mult = getMilestoneMultiplier(owned);
-      const milestone = getNextMilestone(owned);
 
-      // Compute exact marginal gain including synergies & milestone jumps
-      const nextUpgrades = { ...state.upgrades, [upDef.id]: owned + plan.qty };
+      card.classList.remove('upgrade-card--exo');
+      card.querySelector('.upgrade-card__icon').textContent = upDef.icon;
+      card.querySelector('.upgrade-card__name').textContent = upDef.name;
+
+      // Sector-locked teaser card
+      if (isFleet && state.sector < (upDef.unlockSector || 1)) {
+        card.querySelector('.upgrade-card__desc').textContent = upDef.desc;
+        card.querySelector('.upgrade-card__yield').textContent = `🔒 Reach Sector ${upDef.unlockSector} (${getSectorName(upDef.unlockSector)})`;
+        card.querySelector('.upgrade-card__mult').hidden = true;
+        card.querySelector('.upgrade-card__milestone').textContent = '';
+        card.querySelector('.upgrade-card__qty').hidden = true;
+        card.querySelector('.upgrade-card__cost').textContent = 'Locked';
+        card.querySelector('.upgrade-card__count').textContent = `Sector ${upDef.unlockSector}`;
+        card.querySelector('.upgrade-card__bar-fill').style.width = '0%';
+        card.classList.add('upgrade-card--teaser');
+        card.classList.remove('upgrade-card--locked', 'upgrade-card--maxed');
+        card.disabled = true;
+        return;
+      }
+
+      card.classList.remove('upgrade-card--teaser');
+      const owned = state.upgrades[upDef.id] || 0;
+      const plan = getPurchasePlan(upDef, isFleet);
+      const supportsMilestones = isFleet || upDef.hasMilestones;
+      const mult = supportsMilestones ? getMilestoneMultiplier(owned) : 1;
+
+      card.querySelector('.upgrade-card__desc').textContent = upDef.desc;
+
       const yieldEl = card.querySelector('.upgrade-card__yield');
-      if (upDef.cps) {
+      if (plan.isMaxed) {
+        yieldEl.textContent = 'Maxed';
+      } else if (isFleet) {
+        const nextUpgrades = { ...state.upgrades, [upDef.id]: owned + plan.qty };
         const deltaCps = Math.max(0, computePassiveCPS(nextUpgrades) - baseCPSNow);
         yieldEl.textContent = `+${formatNum(deltaCps)}/s`;
-      } else if (upDef.clickBonus) {
+      } else if (upDef.id === 'scanner') {
+        const nextUpgrades = { ...state.upgrades, scanner: owned + plan.qty };
         const deltaTap = Math.max(0, computeBaseTap(nextUpgrades) - baseTapNow);
         yieldEl.textContent = `+${formatNum(deltaTap)}/tap`;
+      } else if (upDef.id === 'focuser') {
+        yieldEl.textContent = `+${(0.8 * plan.qty).toFixed(1)} heat/tap`;
+      } else if (upDef.id === 'beacon') {
+        yieldEl.textContent = `+${10 * plan.qty}% comet · +${(0.5 * plan.qty).toFixed(1)}s`;
+      } else if (upDef.id === 'stabilizer') {
+        yieldEl.textContent = `+${(2.5 * state.depth * plan.qty).toFixed(1)}% CPS at Depth ${state.depth}`;
       }
 
       const multBadge = card.querySelector('.upgrade-card__mult');
-      if (mult > 1) {
+      if (supportsMilestones && mult > 1) {
         multBadge.hidden = false;
-        multBadge.textContent = `×${mult}`;
+        multBadge.textContent = `×${formatNum(mult)}`;
       } else {
         multBadge.hidden = true;
       }
@@ -1010,20 +1530,37 @@
 
       const milestoneEl = card.querySelector('.upgrade-card__milestone');
       const barFill = card.querySelector('.upgrade-card__bar-fill');
-      if (milestone.next !== null) {
-        const span = milestone.next - milestone.prev;
-        const pct = span > 0 ? Math.max(0, Math.min(100, ((owned - milestone.prev) / span) * 100)) : 0;
-        milestoneEl.textContent = `Next ×2: ${owned}/${milestone.next}`;
+      if (supportsMilestones) {
+        const ms = getNextMilestone(owned);
+        if (ms.next !== null) {
+          const span = ms.next - ms.prev;
+          const pct = span > 0 ? Math.max(0, Math.min(100, ((owned - ms.prev) / span) * 100)) : 0;
+          milestoneEl.textContent = `Next ×${getMilestoneBase().toFixed(1).replace(/\.0$/, '')}: ${owned}/${ms.next}`;
+          barFill.style.width = `${pct.toFixed(1)}%`;
+        } else {
+          milestoneEl.textContent = 'Max Overclock';
+          barFill.style.width = '100%';
+        }
+      } else if (upDef.maxLevel) {
+        const pct = Math.max(0, Math.min(100, (owned / upDef.maxLevel) * 100));
+        if (upDef.id === 'focuser') {
+          milestoneEl.textContent = `Active: +${(owned * 0.8).toFixed(1)} heat, -${owned * 3}% decay`;
+        } else if (upDef.id === 'beacon') {
+          milestoneEl.textContent = `Active: +${owned * 10}% comet, +${(owned * 0.5).toFixed(1)}s`;
+        } else if (upDef.id === 'stabilizer') {
+          milestoneEl.textContent = `Active: +${(owned * 2.5 * state.depth).toFixed(1)}% CPS`;
+        }
         barFill.style.width = `${pct.toFixed(1)}%`;
-      } else {
-        milestoneEl.textContent = 'Max Overclock';
-        barFill.style.width = '100%';
       }
 
-      card.querySelector('.upgrade-card__cost').textContent = '💎 ' + formatNum(plan.cost);
-      card.querySelector('.upgrade-card__count').textContent = 'Owned: ' + owned;
-      card.classList.toggle('upgrade-card--locked', !plan.canBuy);
-      card.disabled = !plan.canBuy;
+      card.querySelector('.upgrade-card__cost').textContent = plan.isMaxed ? 'MAXED' : '🪙 ' + formatNum(plan.cost);
+      card.querySelector('.upgrade-card__count').textContent = upDef.maxLevel
+        ? `Lvl ${owned}/${upDef.maxLevel}`
+        : `Owned: ${owned}`;
+
+      card.classList.toggle('upgrade-card--maxed', plan.isMaxed);
+      card.classList.toggle('upgrade-card--locked', !plan.isMaxed && !plan.canBuy);
+      card.disabled = plan.isMaxed || !plan.canBuy;
     });
   }
 
@@ -1048,7 +1585,7 @@
     setTimeout(() => el.remove(), lifetime);
   }
 
-  // ─── Confirmation Modal (Sector Jump & Reset Save) ───
+  // ─── Confirmation Modal (Warp, Sector Advance & Reset) ─
   function openConfirmModal(opts) {
     pendingModalAction = opts.onConfirm;
     $confirmTitle.textContent = opts.title;
@@ -1079,21 +1616,21 @@
     if (typeof action === 'function') action();
   });
 
-  function executePrestige() {
-    const gain = getPendingCrystals();
-    if (gain <= 0) return;
+  function applyJumpStartBay() {
+    const rank = getExoRank('jumpstart_bay');
+    if (rank > 0) {
+      state.upgrades.drill = rank * 2;
+      state.upgrades.scanner = rank;
+    }
+  }
 
-    state.prestigeCrystals += gain;
-    state.prestigeCount += 1;
-    state.credits = 0;
-    state.runCredits = 0;
+  function executeWarpSector() {
+    if (state.depth < 6) return;
+
+    state.sector += 1;
+    state.highestSector = Math.max(state.highestSector, state.sector);
+    state.sectorCredits = 0;
     state.depth = 1;
-    UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
-
-    resonance = 0;
-    resonanceGrace = 0;
-    lastResonanceTier = 0;
-    frenzyTimeLeft = 0;
 
     $container.classList.remove('warp-flash');
     void $container.offsetWidth;
@@ -1106,12 +1643,54 @@
     checkAchievements();
     renderResonance();
     renderFrenzyBanner();
+    syncTabUI();
     renderHUD();
     renderUpgrades();
     save();
 
-    const bonusPct = Math.round(state.prestigeCrystals * PRESTIGE_CRYSTAL_BONUS * 100);
-    showToast(`🌌 Warped to Sector ${state.prestigeCount + 1}! +${gain} Exo-Crystal${gain === 1 ? '' : 's'} (+${bonusPct}% total yield)`, 'prestige');
+    const sName = getSectorName(state.sector);
+    const oreMult = getSectorOreMultiplier(state.sector);
+    const richness = getSectorRichness(state.sector);
+    showToast(`🌌 Warped to Sector ${state.sector} (${sName})! Fleet intact · ×${oreMult.toFixed(2)} ore & ${richness.toFixed(1)}× 💎`, 'prestige');
+  }
+
+  function executeReturnToBase() {
+    const gain = getPendingCrystals();
+    if (gain <= 0) return;
+
+    state.prestigeCrystals += gain;
+    state.prestigeCount += 1;
+    state.sector = 1;
+    state.credits = 0;
+    state.sectorCredits = 0;
+    state.runCredits = 0;
+    state.depth = 1;
+    ALL_CREDIT_UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
+    applyJumpStartBay();
+
+    resonance = 0;
+    resonanceGrace = 0;
+    lastResonanceTier = 0;
+    frenzyTimeLeft = 0;
+    orbitalPulseTimer = 2.5;
+
+    $container.classList.remove('warp-flash');
+    void $container.offsetWidth;
+    $container.classList.add('warp-flash');
+    setTimeout(() => $container.classList.remove('warp-flash'), 700);
+
+    if (window.AMAudio) window.AMAudio.playWarpJump();
+
+    updateAsteroidVisual();
+    checkAchievements();
+    renderResonance();
+    renderFrenzyBanner();
+    syncTabUI();
+    renderHUD();
+    renderUpgrades();
+    save();
+
+    showToast(`🏠 Returned to Base! Banked +${gain} 💎 — spend them in the Exo-Lab!`, 'prestige');
   }
 
   function executeResetSave() {
@@ -1125,11 +1704,12 @@
     resonanceGrace = 0;
     lastResonanceTier = 0;
     frenzyTimeLeft = 0;
+    orbitalPulseTimer = 2.5;
 
     if (window.AMAudio) window.AMAudio.playUiClick();
 
     updateAsteroidVisual();
-    syncBuyModeUI();
+    syncTabUI();
     renderResonance();
     renderFrenzyBanner();
     renderHUD();
@@ -1142,14 +1722,28 @@
     const gain = getPendingCrystals();
     if (gain <= 0) return;
     if (window.AMAudio) window.AMAudio.playUiClick();
-    const newTotal = state.prestigeCrystals + gain;
-    const newBonusPct = Math.round(newTotal * PRESTIGE_CRYSTAL_BONUS * 100);
     openConfirmModal({
-      title: `Warp to Sector ${state.prestigeCount + 2}?`,
-      desc: `Reset your current sector credits, depth, and mining rigs to claim +${gain} Exo-Crystal${gain === 1 ? '' : 's'} (increasing your permanent global yield to +${newBonusPct}%).`,
-      okLabel: `Warp (+${gain})`,
+      title: `Return to Base (+${gain} 💎)?`,
+      desc: `End this expedition and return to Sector 1 to bank +${gain} Exo-Crystal${gain === 1 ? '' : 's'}. Your Credits, Fleet, and Laser rigs reset, while your Exo-Lab research stays permanent.`,
+      okLabel: `Return (+${gain} 💎)`,
       danger: false,
-      onConfirm: executePrestige
+      onConfirm: executeReturnToBase
+    });
+  });
+
+  $btnAdvanceSector.addEventListener('click', () => {
+    if (state.depth < 6) return;
+    if (window.AMAudio) window.AMAudio.playUiClick();
+    const nextSector = state.sector + 1;
+    const nextName = getSectorName(nextSector);
+    const oreMult = getSectorOreMultiplier(nextSector);
+    const richness = getSectorRichness(nextSector);
+    openConfirmModal({
+      title: `Warp to Sector ${nextSector}?`,
+      desc: `Enter ${nextName} keeping your entire Fleet, Laser rigs, and Credits! Ore payout climbs to ×${oreMult.toFixed(2)} and Base 💎 richness rises to ${richness.toFixed(1)}× on a tougher Depth 1–6 asteroid.`,
+      okLabel: `Warp → Sector ${nextSector}`,
+      danger: false,
+      onConfirm: executeWarpSector
     });
   });
 
@@ -1157,7 +1751,7 @@
     if (window.AMAudio) window.AMAudio.playUiClick();
     openConfirmModal({
       title: 'Reset All Progress?',
-      desc: 'This will permanently erase your credits, rigs, achievements, and Exo-Crystals. This cannot be undone.',
+      desc: 'This will permanently erase your credits, rigs, Exo-Crystals, Exo-Lab tech, and sector progress. This cannot be undone.',
       okLabel: 'Reset Save',
       danger: true,
       onConfirm: executeResetSave
@@ -1197,12 +1791,19 @@
       return;
     }
 
-    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && $confirmModal.hidden) {
+    if (!$confirmModal.hidden) return;
+
+    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       cycleBuyMode();
       return;
     }
 
-    if (!$confirmModal.hidden) return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === '1') { setActiveTab('fleet'); return; }
+      if (e.key === '2') { setActiveTab('rig'); return; }
+      if (e.key === '3') { setActiveTab('exolab'); return; }
+    }
+
     if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
       if (tag === 'BUTTON' || tag === 'A') {
         if (e.target !== $asteroid) return;
@@ -1231,41 +1832,57 @@
       const fresh = createFreshState();
       const mergedUpgrades = { ...fresh.upgrades };
       if (saved.upgrades && typeof saved.upgrades === 'object') {
-        UPGRADES.forEach(u => {
+        ALL_CREDIT_UPGRADES.forEach(u => {
           mergedUpgrades[u.id] = Math.floor(sanitizeNonNeg(saved.upgrades[u.id], 0));
         });
       }
 
+      const mergedExo = { ...fresh.exoUpgrades };
+      if (saved.exoUpgrades && typeof saved.exoUpgrades === 'object') {
+        EXO_UPGRADES.forEach(u => {
+          mergedExo[u.id] = Math.min(u.maxRank, Math.floor(sanitizeNonNeg(saved.exoUpgrades[u.id], 0)));
+        });
+      }
+
+      const loadedSector = Math.max(1, Math.floor(sanitizeNonNeg(saved.sector, 1)));
+      const loadedRunCredits = sanitizeNonNeg(saved.runCredits !== undefined ? saved.runCredits : saved.totalCredits, 0);
       state = {
         credits: sanitizeNonNeg(saved.credits, 0),
-        runCredits: sanitizeNonNeg(saved.runCredits !== undefined ? saved.runCredits : saved.totalCredits, 0),
+        sectorCredits: sanitizeNonNeg(saved.sectorCredits !== undefined ? saved.sectorCredits : loadedRunCredits, 0),
+        runCredits: loadedRunCredits,
         totalCredits: sanitizeNonNeg(saved.totalCredits, 0),
         totalClicks: Math.floor(sanitizeNonNeg(saved.totalClicks, 0)),
         depth: Math.max(1, Math.floor(sanitizeNonNeg(saved.depth, 1))),
+        sector: loadedSector,
+        highestSector: Math.max(loadedSector, Math.floor(sanitizeNonNeg(saved.highestSector, loadedSector))),
         upgrades: mergedUpgrades,
+        exoUpgrades: mergedExo,
         achievements: Array.isArray(saved.achievements) ? saved.achievements.filter(id => typeof id === 'string') : [],
         prestigeCrystals: Math.floor(sanitizeNonNeg(saved.prestigeCrystals, 0)),
         prestigeCount: Math.floor(sanitizeNonNeg(saved.prestigeCount, 0)),
         cometsCaught: Math.floor(sanitizeNonNeg(saved.cometsCaught, 0)),
         buyMode: BUY_MODES.includes(saved.buyMode) ? saved.buyMode : '1',
+        activeTab: OPS_TABS.includes(saved.activeTab) ? saved.activeTab : 'fleet',
         lastSavedAt: sanitizeNonNeg(saved.lastSavedAt, 0)
       };
 
       updateDepth(true);
 
-      // Award offline progress
       if (state.lastSavedAt > 0) {
         const elapsedSec = Math.floor((Date.now() - state.lastSavedAt) / 1000);
         const passiveCPS = computePassiveCPS(state.upgrades);
+        const offlineEff = 0.40 + getExoRank('auto_firmware') * 0.05;
+        const maxOfflineSec = (8 + getExoRank('deep_telemetry') * 2) * 3600;
         if (elapsedSec >= 10 && passiveCPS > 0) {
-          const cappedSec = Math.min(elapsedSec, MAX_OFFLINE_SEC);
-          const earned = passiveCPS * cappedSec;
+          const cappedSec = Math.min(elapsedSec, maxOfflineSec);
+          const earned = passiveCPS * offlineEff * cappedSec;
           state.credits += earned;
+          state.sectorCredits += earned;
           state.runCredits += earned;
           state.totalCredits += earned;
           updateDepth(true);
           checkAchievements();
-          showToast(`🛰️ Welcome back! Rigs mined +${formatNum(earned)} credits (${formatDuration(cappedSec)} away).`, 'welcome');
+          showToast(`🛰️ Welcome back! Fleet mined +${formatNum(earned)} 🪙 at ${Math.round(offlineEff * 100)}% eff (${formatDuration(cappedSec)} away).`, 'welcome');
         }
       }
     } catch (_) { /* corrupted save */ }
@@ -1288,37 +1905,44 @@
     const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
 
-    // 1. HiDPI Starfield & Drifting Comets
     stepAndDrawStarfield(dt, now / 1000);
 
-    // 2. Resonance Heat Decay
+    // Resonance heat decay (tempered by Focuser & Exo-Lab Thermal Sinks)
     if (resonance > 0) {
       if (resonanceGrace > 0) {
         resonanceGrace = Math.max(0, resonanceGrace - dt);
       } else {
-        resonance = Math.max(0, resonance - 17 * dt);
+        const decayMult = Math.max(0.25, (1 - (state.upgrades.focuser || 0) * 0.03) * (1 - getExoRank('thermal_sinks') * 0.06));
+        resonance = Math.max(0, resonance - 17 * decayMult * dt);
         lastResonanceTier = getResonanceTierIndex();
       }
     }
 
-    // 3. Comet Frenzy Timer
+    // Orbital Laser Array auto-pulse
+    if ((state.upgrades.orbital || 0) > 0) {
+      orbitalPulseTimer -= dt;
+      if (orbitalPulseTimer <= 0) {
+        orbitalPulseTimer = 2.5;
+        triggerOrbitalLaserPulse();
+      }
+    }
+
     if (frenzyTimeLeft > 0) {
       frenzyTimeLeft = Math.max(0, frenzyTimeLeft - dt);
     }
 
-    // 4. Smooth UI updates for continuous bars
     if (now - lastVisualTick >= 50) {
       renderResonance();
       renderFrenzyBanner();
       lastVisualTick = now;
     }
 
-    // 5. Idle CPS Income
     if (now - lastIdleTick >= TICK_MS) {
       const idleDt = (now - lastIdleTick) / 1000;
       const income = getCPS() * idleDt;
       if (income > 0) {
         state.credits += income;
+        state.sectorCredits += income;
         state.runCredits += income;
         state.totalCredits += income;
         updateDepth(false);
@@ -1338,19 +1962,16 @@
     initStarfield();
     updateAsteroidVisual();
     syncMuteUI();
-    syncBuyModeUI();
+    syncTabUI();
     renderResonance();
     renderFrenzyBanner();
     renderHUD();
     renderUpgrades();
 
-    // Unified pointerdown input
     $asteroid.addEventListener('pointerdown', onAsteroidPointerDown);
 
-    // Periodic autosave
     setInterval(save, AUTOSAVE_MS);
 
-    // Start animation & simulation loop
     lastFrame = performance.now();
     lastIdleTick = lastFrame;
     lastVisualTick = lastFrame;
